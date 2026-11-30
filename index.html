@@ -553,13 +553,19 @@ function mkHoot(ac,out,t,vol=1){[[0,.3,410],[.45,.65,385]].forEach(([dt,d,f])=>{
  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.07);g.gain.setValueAtTime(vol*.85,s+d*.6);g.gain.linearRampToValueAtTime(0,s+d);
  o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(out);o.start(s);o2.start(s);o.stop(s+d+.05);o2.stop(s+d+.05)})}
 function meow(at,kind){if(!AC||!soundOn)return;const k=kind??(Math.random()*2|0);mkMeow(AC,master,at||AC.currentTime,k,[.2,.28,.27][k])}
+function mkFrog(ac,out,t,scared,vol=1){const notes=scared?[[0,640,980],[.13,700,1040],[.26,600,900]]:[[0,540,820],[.17,470,700]];
+ for(const[dt,f0,f1]of notes){const st=t+dt,d=.12,o=ac.createOscillator(),am=ac.createOscillator(),ag=ac.createGain(),bp=ac.createBiquadFilter(),g=ac.createGain(),g0=ac.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(f0,st);o.frequency.exponentialRampToValueAtTime(f1,st+d*.7);o.frequency.exponentialRampToValueAtTime(f1*.9,st+d);
+  am.frequency.value=48;ag.gain.value=.35;g0.gain.value=.65;am.connect(ag);ag.connect(g0.gain);
+  bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=.8;
+  g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+.015);g.gain.setValueAtTime(vol*.8,st+d*.6);g.gain.exponentialRampToValueAtTime(.0001,st+d);
+  o.connect(g0);g0.connect(bp);bp.connect(g);g.connect(out);o.start(st);am.start(st);o.stop(st+d+.02);am.stop(st+d+.02)}}
 function petSound(scared){if(!AC||!soundOn)return;const t=AC.currentTime;
  if(look.pet==='cat')return meow(0,scared?2:undefined);
  if(look.pet==='rabbit'){for(let i=0;i<(scared?3:2);i++){const o=AC.createOscillator(),g=AC.createGain(),st=t+i*.11;o.frequency.setValueAtTime(1700,st);o.frequency.exponentialRampToValueAtTime(scared?2900:2300,st+.06);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.05,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+.09);o.connect(g);g.connect(master);o.start(st);o.stop(st+.1)}return}
  if(look.pet==='fox'){for(let i=0;i<(scared?2:1);i++){const st=t+i*.22,o=AC.createOscillator(),bp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(800,st);o.frequency.linearRampToValueAtTime(scared?1500:1250,st+.07);o.frequency.linearRampToValueAtTime(950,st+.18);
   bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=2;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.14,st+.02);g.gain.exponentialRampToValueAtTime(.0001,st+.2);o.connect(bp);bp.connect(g);g.connect(master);o.start(st);o.stop(st+.22)}return}
- for(let i=0;i<(scared?3:2);i++){const st=t+i*.24,o=AC.createOscillator(),am=AC.createOscillator(),ag=AC.createGain(),lp=AC.createBiquadFilter(),g=AC.createGain();o.type='square';o.frequency.setValueAtTime(scared?170:130,st);o.frequency.linearRampToValueAtTime(scared?150:110,st+.16);
-  am.frequency.value=34;ag.gain.value=.5;am.connect(ag);ag.connect(g.gain);lp.type='lowpass';lp.frequency.value=700;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.1,st+.02);g.gain.linearRampToValueAtTime(0,st+.17);o.connect(lp);lp.connect(g);g.connect(master);o.start(st);am.start(st);o.stop(st+.18);am.stop(st+.18)}}
+ mkFrog(AC,master,t,scared,.18)}
 function twinkle(){if(!AC||!soundOn)return;const t=AC.currentTime,n=[1318.5,1568,1760,2093,2349][Math.random()*5|0],o=AC.createOscillator(),g=AC.createGain();o.frequency.value=n;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+.55)}
 function hoot(){if(AC&&soundOn)mkHoot(AC,master,AC.currentTime,.1)}
 function flockSound(bat){if(!AC||!soundOn)return;const t=AC.currentTime,sr=AC.sampleRate;
