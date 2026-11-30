@@ -431,7 +431,7 @@ function mkHoot(ac,out,t,vol=1){[[0,.3,410],[.45,.65,385]].forEach(([dt,d,f])=>{
  o2.detune.value=1200;g2.gain.value=.06;lp.type='lowpass';lp.frequency.value=900;
  g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.07);g.gain.setValueAtTime(vol*.85,s+d*.6);g.gain.linearRampToValueAtTime(0,s+d);
  o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(out);o.start(s);o2.start(s);o.stop(s+d+.05);o2.stop(s+d+.05)})}
-function meow(at,kind){if(!AC||!soundOn)return;const k=kind??(Math.random()*3|0);mkMeow(AC,master,at||AC.currentTime,k,[.2,.28,.27][k])}
+function meow(at,kind){if(!AC||!soundOn)return;const k=kind??(Math.random()*2|0);mkMeow(AC,master,at||AC.currentTime,k,[.2,.28,.27][k])}
 function hoot(){if(AC&&soundOn)mkHoot(AC,master,AC.currentTime,.1)}
 function flockSound(bat){if(!AC||!soundOn)return;const t=AC.currentTime,sr=AC.sampleRate;
  // wing flaps: short bursts of filtered noise
