@@ -45,6 +45,36 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .fill{position:absolute;left:0;right:0;bottom:0;transition:height .6s}
 .bottles b{display:block;font-size:22px}
 .bottles small{display:block;font-size:13px;opacity:.75;min-height:2.6em}
+.potions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.potions:empty{display:none}
+.pchip{display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;min-height:44px;padding:0 14px 0 8px;cursor:pointer}
+.pchip i{width:16px;height:22px;border-radius:5px 5px 7px 7px;border:1.5px solid rgba(255,255,255,.7);display:inline-block;box-shadow:0 0 10px currentColor}
+.brew{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(10,8,30,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.brew[hidden]{display:none}
+.panel{max-height:calc(100vh - 32px);overflow:auto}
+.cauldron{--liq:#4b3d7a;position:relative;width:170px;max-width:60%;margin:2px auto 4px}
+.cauldron svg{display:block;width:100%;height:auto;overflow:visible}
+.cauldron .liq{fill:var(--liq);transition:fill .6s}
+.cauldron .glowc{fill:var(--liq);opacity:.35;transition:fill .6s}
+.bub{fill:var(--liq);opacity:0;transform-box:fill-box;animation:bub 2.4s ease-in infinite}
+.bub:nth-child(2){animation-delay:.6s}.bub:nth-child(3){animation-delay:1.3s}.bub:nth-child(4){animation-delay:1.9s}
+@keyframes bub{0%{transform:translateY(0) scale(.6);opacity:0}25%{opacity:.9}100%{transform:translateY(-46px) scale(1.1);opacity:0}}
+.spoon{transform-origin:110px 64px;transition:transform .3s}
+.cauldron.stir .spoon{animation:stir .45s linear infinite}
+.cauldron.stir .bub{animation-duration:.8s}
+@keyframes stir{0%{transform:rotate(-14deg) translateX(-14px)}50%{transform:rotate(14deg) translateX(14px)}100%{transform:rotate(-14deg) translateX(-14px)}}
+.slots,.ings{display:flex;justify-content:center;gap:10px;margin:10px 0}
+.slot{width:52px;height:52px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.45);background:none;color:inherit;font:inherit;font-size:24px;cursor:pointer}
+.slot.on{border-style:solid;background:rgba(255,255,255,.12)}
+.ing{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:84px;min-height:64px;padding:8px 10px;border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.ing span{font-size:22px;line-height:1}
+.ing:disabled,.close:disabled{opacity:.4;cursor:default}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:16px;font-size:13px}
+.book div{padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.07)}
+.book b{display:block;font-size:14px}
+.ghost{background:rgba(255,255,255,.12)!important;color:inherit!important}
+.bigglass{width:80px;height:116px;margin:6px auto 14px}
+.panel h2,.panel .sub{text-align:center}
 .close{margin-top:18px;width:100%;min-height:46px;font:inherit;font-size:16px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#241c40;cursor:pointer}
 .hint{font-size:14px;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.5);transition:opacity 1s;text-align:center}
 </style>
@@ -65,7 +95,33 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <div class="shelf" id="shelf" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="shelfT">
  <h2 id="shelfT">하늘 조각 선반</h2><p class="sub">유영하며 모은 조각들이 병에 차곡차곡 쌓여. 스물다섯 개면 한 병이 가득 차.</p>
  <div class="bottles" id="bottles"></div>
- <button class="close" id="shelfClose">닫기</button>
+ <div class="potions" id="potions"></div>
+ <button class="close" id="brewOpen">물약 만들기</button>
+ <button class="close ghost" id="shelfClose">닫기</button>
+</div></div>
+<div class="brew" id="brew" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="brewT">
+ <h2 id="brewT">하늘 물약 만들기</h2><p class="sub">조각 세 개를 솥에 넣고 휘휘 저어봐.</p>
+ <div class="cauldron" id="cauldron"><svg viewBox="0 0 220 170" aria-hidden="true">
+  <ellipse class="glowc" cx="110" cy="66" rx="96" ry="26"/>
+  <g><circle class="bub" cx="84" cy="62" r="5"/><circle class="bub" cx="120" cy="60" r="4"/><circle class="bub" cx="140" cy="63" r="6"/><circle class="bub" cx="100" cy="61" r="3.5"/></g>
+  <path d="M28 66 Q26 150 110 152 Q194 150 192 66 Z" fill="#1c1630"/>
+  <path d="M44 120 Q60 140 90 146" stroke="rgba(255,255,255,.12)" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <ellipse class="liq" cx="110" cy="66" rx="76" ry="13"/>
+  <ellipse cx="110" cy="66" rx="84" ry="17" fill="none" stroke="#2c2448" stroke-width="9"/>
+  <g class="spoon"><rect x="104" y="6" width="9" height="64" rx="4.5" fill="#8a6a4a"/></g>
+  <path d="M60 148 l-10 16 M160 148 l10 16" stroke="#1c1630" stroke-width="9" stroke-linecap="round"/>
+ </svg></div>
+ <div class="slots" id="slots"></div>
+ <div class="ings" id="ings"></div>
+ <button class="close" id="stir" disabled>휘휘 저어서 만들기</button>
+ <div class="book" id="book"></div>
+ <button class="close ghost" id="brewClose">닫기</button>
+</div></div>
+<div class="brew" id="result" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="resT">
+ <div class="glass bigglass"><div class="fill" id="resFill" style="height:78%"></div></div>
+ <h2 id="resT"></h2><p class="sub" id="resD"></p>
+ <button class="close" id="useNow">하늘에 뿌리기</button>
+ <button class="close ghost" id="keep">선반에 보관하기</button>
 </div></div>
 <script>
 {
@@ -160,6 +216,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  smoothPath(J([[-4,-46],[-15,-34+w1*.5],[-12,-25],[-2,-30],[2,-38]],7));paint(P.hat);
  seg(1,-25,21,2,P.dress,4,8);circPath(22,2,2.8,9);paint(P.face,1.6);
  circPath(4,-38,8.5,10);paint(P.face);
+ if(fx&&fx.type==='drunk'&&fxk>0){ctx.fillStyle=`rgba(255,120,140,${.55*fxk})`;ctx.beginPath();ctx.ellipse(8,-35.5,3,1.8,0,0,7);ctx.fill()}
  ctx.fillStyle='#1b1430';ctx.beginPath();ctx.arc(8.6,-39,1.4,0,7);ctx.fill();
  polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);
  ellPath(2,-45,16,3.6,0,12);paint(P.hat);
@@ -328,8 +385,10 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  const target=override!=null?override:liveH;if(dispH==null)dispH=target;const dh=((target-dispH+36)%24)-12;dispH=(dispH+dh*Math.min(1,dt*1.8)+24)%24;
  if(!started){started=true;for(let i=0;i<3;i++)addItem(W*(.45+i*.22));if(nightAt(dispH)>.5)addFlies(W*.7)}
  sky=skyAt(dispH);night=nightAt(dispH);glowAmt=glowAt(dispH);seed=Math.floor(T*(reduce?2:6));
+ fxk=fxK();if(fx&&fx.type==='sunset'&&fxk>0){const S=skyAt(17.9);sky=sky.map((c,i)=>mix(c,S[i],fxk*.85));glowAmt=Math.max(glowAmt,fxk*.9);night*=1-fxk*.75}
  INKC=mix([44,34,62],[250,242,226],night);INK=rgba(INKC);GLOWC=mix(mix([255,240,210],[255,170,140],glowAmt),[170,180,255],night);RIM=rgba(mix(sky[2],WHITE,.5),.55);
  CL_HI=mix(mix(WHITE,[255,214,190],glowAmt*.7),[160,168,215],night*.7);CL_BASE=mix(mix(sky[1],WHITE,.6),[90,96,150],night*.55);
+ if(fx&&fx.type==='candy'&&fxk>0){CL_HI=mix(CL_HI,[255,224,240],fxk*.8);CL_BASE=mix(CL_BASE,[255,170,210],fxk*.75)}
  DFILL=rgba(mix(mix(WHITE,sky[2],.25),[120,124,175],night*.6));
  document.getElementById('clock').textContent=(override!=null?'미리보기':liveTxt)+' · '+phase(dispH);
  // spawn
@@ -344,7 +403,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(night>.5&&Math.random()<dt/50)addFlock();else if(night<.3&&Math.random()<dt/60)addFlock();
  const day=night<.05&&glowAmt<.2;
  if(day&&!rb.on&&rb.a<=0&&(Math.random()<dt/90||(rbAt&&T>rbAt))){rb.on=true;rb.x=W*(.3+Math.random()*.5);rb.t0=T;rb.until=T+24;rbAt=0}
- if(rb.on&&(T>rb.until||!day))rb.on=false;
+ if(rb.on&&(T>rb.until||(!day&&!rb.forced))){rb.on=false;rb.forced=false}
  rb.a=clamp(rb.a+(rb.on?dt/3:-dt/2.5),0,1);
  for(let i=ents.length-1;i>=0;i--){const e=ents[i];e.x-=55*e.z*U*sp*dt;let bob=e.k==='cloud'?0:Math.sin(T*1.6+(e.ph||e.id))*6;
   if(e.k==='fly'){e.x+=Math.cos(T*1.3+e.ph)*.4;bob=Math.sin(T*2+e.ph)*10;if(e.talk>0){e.talk-=dt;e.y-=18*dt}}
@@ -360,13 +419,18 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  let lp=0;if(loopP>=0){loopP+=dt/1.3;if(loopP>=1)loopP=-1;else lp=loopP}
  const ease=lp?(1-Math.cos(lp*Math.PI))/2:0;
  wx=W*(W<600?.32:.34)+Math.sin(T*.23)*W*.04;wy=H*.47+Math.sin(T*.6)*H*.08+Math.sin(T*1.7)*5-Math.sin(ease*Math.PI)*50*ws;wrot=Math.cos(T*.6)*.07-ease*Math.PI*2;
+ const dk=fx&&fx.type==='drunk'?fxk:0;
+ if(dk>0){wx+=Math.sin(T*.9)*W*.05*dk;wy+=(Math.sin(T*1.3)*H*.06+Math.sin(T*3.7)*8)*dk;wrot+=Math.sin(T*2.1)*.35*dk;
+  if(T>hicT){hicT=T+3+Math.random()*5;hicAt=T;hiccup()}const hp=T-hicAt;if(hp<.35)wy-=Math.sin(hp/.35*Math.PI)*14*ws}
  if(Math.random()<(mode==='doodle'?.25:.7)){const c=Math.cos(wrot),s=Math.sin(wrot),lx=-95*ws,ly=12*ws;parts.push({x:wx+lx*c-ly*s,y:wy+lx*s+ly*c,vx:-30-Math.random()*30,vy:(Math.random()-.5)*16,life:1,dec:.8+Math.random()*.6,c:mix(GLOWC,WHITE,.5),r:1+Math.random()*1.8})}
  // draw
- drawSky();drawRainbow();
+ if(dk>0){ctx.translate(W/2,H/2);ctx.rotate(Math.sin(T*.7)*.03*dk);ctx.scale(1+.02*dk,1+.02*dk);ctx.translate(-W/2,-H/2)}
+ drawSky();drawFxSky(dt);drawRainbow();
  ents.sort((a,b)=>a.z-b.z);
  for(const e of ents)if(e.z<.82)drawEnt(e);
  drawWitch();
  for(const e of ents)if(e.z>=.82)drawEnt(e);
+ drawFxFront(dt);
  drawFlocks(dt);
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=p.dec*dt;if(p.life<=0){parts.splice(i,1);continue}
   if(mode==='doodle'){ctx.strokeStyle=rgba(p.c,p.life);ctx.lineWidth=1.6;const k=p.r*1.6;ctx.beginPath();ctx.moveTo(p.x-k,p.y);ctx.lineTo(p.x+k,p.y);ctx.moveTo(p.x,p.y-k);ctx.lineTo(p.x,p.y+k);ctx.stroke()}
@@ -444,14 +508,78 @@ function flockSound(bat){if(!AC||!soundOn)return;const t=AC.currentTime,sr=AC.sa
    o.type='sawtooth';o.frequency.setValueAtTime(430,st);o.frequency.linearRampToValueAtTime(360,st+.22);bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=2;
    am.frequency.value=38;ag.gain.value=.5;am.connect(ag);ag.connect(g.gain);
    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.09,st+.03);g.gain.linearRampToValueAtTime(0,st+.24);o.connect(bp);bp.connect(g);g.connect(master);o.start(st);o.stop(st+.26);am.start(st);am.stop(st+.26)}}}
+function hiccup(){burst(wx+8*ws,wy-40*ws,4,[WHITE,[255,200,220]]);if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(760,t+.07);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g);g.connect(master);o.start(t);o.stop(t+.14)}
 const sndBtn=document.getElementById('snd');
 sndBtn.addEventListener('click',()=>{soundOn=!soundOn;try{if(soundOn&&!AC)startAudio();if(AC){AC.resume&&AC.resume();master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(soundOn?.9:0,AC.currentTime,.4)}}catch(err){soundOn=false}
  sndBtn.textContent=soundOn?'소리 끄기':'소리 켜기';sndBtn.setAttribute('aria-pressed',soundOn?'true':'false')});
 
+/* ---------- sky potions ---------- */
+const POTIONS={
+ meteor:{name:'유성우 물약',col:'#ffe48a',desc:'하늘에 별똥별이 우수수 쏟아져.',r:'★ ★ ★'},
+ aurora:{name:'오로라 물약',col:'#7cf0c0',desc:'하늘에 오로라 커튼이 일렁여.',r:'★ ◐ 섞어서'},
+ rainbow:{name:'무지개 물약',col:'#ffd6f2',desc:'커다란 무지개가 떠올라. 밤에도!',r:'☀ ☀ ☀'},
+ sunset:{name:'노을 물약',col:'#ff9f7a',desc:'하늘이 잠시 노을빛으로 물들어.',r:'◐ ◐ ◐'},
+ firefly:{name:'반딧불 물약',col:'#d6ff8c',desc:'반딧불이가 우르르 날아와.',r:'★ ◐ ☀ 하나씩'},
+ candy:{name:'솜사탕 물약',col:'#ffb8d9',desc:'구름이 분홍 솜사탕처럼 물들어.',r:'☀ ◐ 섞어서'},
+ bubble:{name:'몽글 물약',col:'#c8e6ff',desc:'비눗방울이 몽글몽글 떠올라.',r:'그 밖의 조합'},
+ drunk:{name:'달빛 막걸리',col:'#f2ecdc',desc:'하루 끝에 한 잔… 한동안 알딸딸하게 흔들흔들 날아가.',r:'☀ → ◐ → ★ 순서대로',secret:1,dur:150}};
+const ICON={star:'★',glow:'◐',sun:'☀'},ICOL={star:'#ffd76a',glow:'#ff9f8a',sun:'#fff3a8'};
+function recipe(a){if(a.join()==='sun,glow,star')return'drunk';const c={star:0,glow:0,sun:0};a.forEach(k=>c[k]++);
+ if(c.star===3)return'meteor';if(c.sun===3)return'rainbow';if(c.glow===3)return'sunset';if(c.star&&c.glow&&c.sun)return'firefly';
+ if(c.star&&c.glow)return'aurora';if(c.sun&&c.glow)return'candy';return'bubble'}
+const loadJ=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}};
+const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const potions=loadJ('hush-potions',{}),found=loadJ('hush-recipes',{});
+let fx=null,fxk=0,hicT=0,hicAt=-9;const meteors=[],bubbles=[];
+function fxK(){if(!fx)return 0;const a=clamp((T-fx.t0)/2.5,0,1),b=clamp((fx.until-T)/3,0,1);if(T>fx.until){fx=null;return 0}return Math.min(a,b)}
+function startFx(type){fx={type,t0:T,until:T+(POTIONS[type].dur||45)};hicT=T+3;burst(wx,wy-30,24,[hex(POTIONS[type].col),WHITE]);chime('star');
+ if(type==='rainbow'){rb.on=true;rb.forced=true;rb.x=W*.5;rb.t0=T;rb.until=T+45}
+ if(type==='firefly')for(let i=0;i<6;i++)addFlies(W*(.1+i*.17));}
+function drawFxSky(dt){if(!fx)return;const k=fxk;
+ if(fx.type==='aurora'&&k>0){ctx.save();ctx.globalCompositeOperation='lighter';
+  [[90,255,170],[120,210,255],[200,130,255]].forEach((col,r)=>{const base=H*(.16+r*.07),hh=H*.13,g=ctx.createLinearGradient(0,base-hh,0,base+hh*1.6);
+   g.addColorStop(0,rgba(col,0));g.addColorStop(.45,rgba(col,(.34-r*.06)*k*(.6+night*.4)));g.addColorStop(1,rgba(col,0));ctx.fillStyle=g;ctx.beginPath();
+   const wave=x=>Math.sin(x*.007+T*.35+r*2)*H*.05+Math.sin(x*.019-T*.6+r)*H*.02;
+   ctx.moveTo(0,base-hh+wave(0));for(let x=0;x<=W+12;x+=12)ctx.lineTo(x,base-hh+wave(x));for(let x=W+12;x>=0;x-=12)ctx.lineTo(x,base+hh*1.6+wave(x)*.6);ctx.closePath();ctx.fill()});
+  ctx.restore()}
+ if(fx.type==='meteor'&&k>0&&Math.random()<dt*3.5*k){const a=.5+Math.random()*.3;meteors.push({x:Math.random()*W*1.1,y:-20+Math.random()*H*.25,vx:-Math.cos(a)*520,vy:Math.sin(a)*520,life:1})}
+ ctx.lineCap='round';for(let i=meteors.length-1;i>=0;i--){const m=meteors[i];m.x+=m.vx*dt;m.y+=m.vy*dt;m.life-=dt*1.1;if(m.life<=0){meteors.splice(i,1);continue}
+  const tx=m.x-m.vx*.16,ty=m.y-m.vy*.16,g=ctx.createLinearGradient(m.x,m.y,tx,ty);g.addColorStop(0,rgba([255,250,225],m.life));g.addColorStop(1,'rgba(255,250,225,0)');
+  ctx.strokeStyle=g;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();glow(m.x,m.y,10,[255,240,190],m.life*.8)}}
+function drawFxFront(dt){if(fx&&fx.type==='bubble'&&Math.random()<dt*6*fxk)bubbles.push({x:Math.random()*W,y:H+20,r:6+Math.random()*16,v:30+Math.random()*40,ph:Math.random()*6});
+ if(fx&&fx.type==='firefly'&&Math.random()<dt*.6*fxk)addFlies(W+40);
+ for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*dt;b.x+=Math.sin(T*1.5+b.ph)*.5;if(b.y<-40){bubbles.splice(i,1);continue}
+  ctx.strokeStyle=`hsla(${(T*60+b.ph*60)%360},90%,85%,.75)`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.18,0,7);ctx.fill()}}
+let sel=[];const brew=document.getElementById('brew'),result=document.getElementById('result'),cauldron=document.getElementById('cauldron');
+function liqCol(){if(!sel.length)return'#4b3d7a';const c=sel.map(k=>hex(ICOL[k])).reduce((a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]).map(v=>v/sel.length);return rgba(c)}
+function renderBrew(){const used={star:0,glow:0,sun:0};sel.forEach(k=>used[k]++);
+ document.getElementById('slots').innerHTML=[0,1,2].map(i=>sel[i]?`<button class="slot on" data-i="${i}" aria-label="${NAMES[sel[i]]} 빼기" style="color:${ICOL[sel[i]]}">${ICON[sel[i]]}</button>`:`<button class="slot" disabled aria-label="빈 자리"></button>`).join('');
+ document.getElementById('ings').innerHTML=['star','glow','sun'].map(k=>{const left=(Number(jar[k])||0)-used[k];return`<button class="ing" data-k="${k}" ${left<=0||sel.length>=3?'disabled':''}><span style="color:${ICOL[k]}">${ICON[k]}</span>${NAMES[k]}<small>${Math.max(0,left)}개</small></button>`}).join('');
+ document.getElementById('stir').disabled=sel.length<3;cauldron.style.setProperty('--liq',liqCol());
+ document.getElementById('book').innerHTML=Object.keys(POTIONS).map(k=>found[k]?`<div><b style="color:${POTIONS[k].col}">${POTIONS[k].name}</b>${POTIONS[k].r}</div>`:POTIONS[k].secret?`<div><b>비밀 레시피</b>순서가 중요하대…</div>`:`<div><b>? ? ?</b>아직 몰라</div>`).join('')}
+document.getElementById('ings').addEventListener('click',ev=>{const b=ev.target.closest('.ing');if(!b||b.disabled)return;sel.push(b.dataset.k);renderBrew()});
+document.getElementById('slots').addEventListener('click',ev=>{const b=ev.target.closest('.slot.on');if(!b)return;sel.splice(+b.dataset.i,1);renderBrew()});
+let made=null;
+document.getElementById('stir').addEventListener('click',()=>{if(sel.length<3)return;const st=document.getElementById('stir');st.disabled=true;cauldron.classList.add('stir');chime('fly');
+ setTimeout(()=>{cauldron.classList.remove('stir');sel.forEach(k=>jar[k]=Math.max(0,(Number(jar[k])||0)-1));showJar();saveJ('hush-jar',jar);
+  made=recipe(sel);found[made]=1;saveJ('hush-recipes',found);sel=[];renderBrew();
+  const P2=POTIONS[made];document.getElementById('resT').textContent=P2.name;document.getElementById('resD').textContent=P2.desc;
+  const f=document.getElementById('resFill');f.style.background=`linear-gradient(#fff,${P2.col})`;f.style.boxShadow=`0 0 24px ${P2.col}`;
+  document.getElementById('useNow').textContent=made==='drunk'?'한 잔 마시기':'하늘에 뿌리기';brew.hidden=true;result.hidden=false;chime('star');document.getElementById('useNow').focus()},1500)});
+document.getElementById('useNow').addEventListener('click',()=>{result.hidden=true;shelf.hidden=true;if(made)startFx(made);made=null});
+document.getElementById('keep').addEventListener('click',()=>{if(made){potions[made]=(potions[made]||0)+1;saveJ('hush-potions',potions)}made=null;result.hidden=true;renderShelf();shelf.hidden=false});
+document.getElementById('brewOpen').addEventListener('click',()=>{sel=[];renderBrew();shelf.hidden=true;brew.hidden=false;document.getElementById('brewClose').focus()});
+document.getElementById('brewClose').addEventListener('click',()=>{brew.hidden=true;renderShelf();shelf.hidden=false});
+brew.addEventListener('click',ev=>{if(ev.target===brew){brew.hidden=true;renderShelf();shelf.hidden=false}});
+document.getElementById('potions').addEventListener('click',ev=>{const b=ev.target.closest('.pchip');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);shelf.hidden=true;startFx(k)});
+function renderPotions(){document.getElementById('potions').innerHTML=Object.keys(POTIONS).filter(k=>potions[k]>0).map(k=>`<button class="pchip" data-k="${k}" style="color:${POTIONS[k].col}"><i style="background:${POTIONS[k].col}"></i><span style="color:var(--ink)">${POTIONS[k].name} ${Number(potions[k])} · 쓰기</span></button>`).join('')}
+
 /* ---------- shelf ---------- */
 const shelf=document.getElementById('shelf'),PHASES=['새벽','아침','낮','노을','해질녘','밤'];
 const FILLS={star:'linear-gradient(#fff6cf,#ffd76a)',glow:'linear-gradient(#ffe3d6,#ff8f8a)',sun:'linear-gradient(#ffffff,#fff0a0)'};
-function renderShelf(){document.getElementById('bottles').innerHTML=['star','glow','sun'].map(k=>{const n=Number(jar[k])||0,h=Math.min(100,n*4);
+function renderShelf(){renderPotions();document.getElementById('bottles').innerHTML=['star','glow','sun'].map(k=>{const n=Number(jar[k])||0,h=Math.min(100,n*4);
  const by=PHASES.filter(p=>jarPh[k][p]).map(p=>`${p} ${Number(jarPh[k][p])||0}`).join(' · ')||'아직 비어 있어';
  return`<div><div class="glass"><div class="fill" style="height:${h}%;background:${FILLS[k]};box-shadow:0 0 18px rgba(${JAR[k].join(',')},.7)"></div></div><b>${n}</b>${NAMES[k]}<small>${by}</small></div>`}).join('')}
 renderShelf();
@@ -459,7 +587,7 @@ const openShelf=()=>{renderShelf();shelf.hidden=false;document.getElementById('s
 document.getElementById('jarBtn').addEventListener('click',openShelf);
 document.getElementById('shelfClose').addEventListener('click',closeShelf);
 shelf.addEventListener('click',ev=>{if(ev.target===shelf)closeShelf()});
-addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!shelf.hidden)closeShelf()});
+addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!result.hidden){result.hidden=true;return}if(!brew.hidden){brew.hidden=true;renderShelf();shelf.hidden=false;return}if(!shelf.hidden)closeShelf()});
 }
 </script>
 </body>
