@@ -471,7 +471,7 @@ function drawFlocks(dt){const sp=reduce?.45:1;for(let i=flocks.length-1;i>=0;i--
  for(const b of f.birds){const wob=f.bat?Math.sin(T*4+b.ph)*7+Math.sin(T*9+b.ph*2)*3:Math.sin(T*1.8+b.ph)*5;
   const x=f.x+b.dx+b.sx*sc*120,y=f.y+b.dy+wob+b.sy*sc*140;b.cx=x;b.cy=y;if(x>-30&&y>-30)alive=true;drawBird(x,y,f.bat,b.ph)}
  if(!alive||f.x<-400)flocks.splice(i,1)}}
-/* ---------- town silhouette (decor only, sits at the very bottom) ---------- */
+/* ---------- land below: town → ink mountains → sea, decor only; seen only while tipsy on 달빛 막걸리 ---------- */
 const TOWN={key:'',layers:[]};
 function buildTown(){const s=Math.max(U,.75),hm=clamp(H*.095,46,104),key=W+'x'+H;if(TOWN.key===key)return;TOWN.key=key;TOWN.layers=[];
  [[0,.78,5],[1,1,9]].forEach(([li,hk,spd])=>{const TW=Math.max(1600,W*1.3),P=new Path2D(),wins=[],HM=hm*hk;let x=0,n=0;
@@ -490,14 +490,38 @@ function buildTown(){const s=Math.max(U,.75),hm=clamp(H*.095,46,104),key=W+'x'+H
      wins.push({x:cx-2*s,y:-sh*.55,w:4*s,h:7*s,p:r(6),warm:1});wins.push({x:x+sw+bw*.45,y:-bh*.6,w:5*s,h:8*s,p:r(7),warm:1});x+=sw+bw+gap}
    else{const rr=HM*(.11+r(3)*.07);P.moveTo(x+rr,-rr*.4);P.arc(x+rr,-rr*1.15,rr,0,Math.PI*2);P.rect(x+rr-1.2*s,-rr*.5,2.4*s,rr*.5);x+=rr*2+gap}}
   TOWN.layers.push({P,wins,TW,spd,li})})}
-function drawTown(dt){buildTown();const sp=reduce?.45:1,base=mix(sky[2],[38,44,80],.5),near=mix(base,[8,9,26],night),far=mix(near,sky[2],.42+.1*(1-night));
- for(const L of TOWN.layers){const off=((T*L.spd*U*sp)%L.TW+L.TW)%L.TW,col=L.li?near:far;
-  for(let k=0;-off+k*L.TW<W;k++){const x0=-off+k*L.TW;ctx.save();ctx.translate(x0,H+1);ctx.fillStyle=rgba(col);ctx.fill(L.P);
-   if(night>.15)for(const w of L.wins){const gx=x0+w.x;if(gx<-10||gx>W+10)continue;const on=Math.sin(T*.05+w.p*40)>-.55;if(!on)continue;
+function townIn(x1,x2){buildTown();const base=mix(sky[2],[38,44,80],.5),near=mix(base,[8,9,26],night),far=mix(near,sky[2],.42+.1*(1-night));
+ for(const L of TOWN.layers){const off=((landD*L.spd/9)%L.TW+L.TW)%L.TW,col=L.li?near:far;
+  for(let k=0;-off+k*L.TW<x2;k++){const x0=-off+k*L.TW;if(x0+L.TW<x1)continue;ctx.save();ctx.translate(x0,H+1);ctx.fillStyle=rgba(col);ctx.fill(L.P);
+   if(night>.15)for(const w of L.wins){const gx=x0+w.x;if(gx<x1-10||gx>x2+10)continue;if(Math.sin(T*.05+w.p*40)<=-.55)continue;
     ctx.fillStyle=rgba(w.warm?[255,196,120]:[255,222,150],night*(L.li?.85:.5)*(.75+.25*Math.sin(T*.7+w.p*9)));ctx.fillRect(w.x,w.y,w.w,w.h)}
    ctx.restore()}
-  if(!L.li){const g=ctx.createLinearGradient(0,H*.86,0,H);g.addColorStop(0,rgba(sky[2],0));g.addColorStop(1,rgba(sky[2],.18));ctx.fillStyle=g;ctx.fillRect(0,H*.86,W,H*.14)}}}
-
+  if(!L.li){const g=ctx.createLinearGradient(0,H*.86,0,H);g.addColorStop(0,rgba(sky[2],0));g.addColorStop(1,rgba(sky[2],.18));ctx.fillStyle=g;ctx.fillRect(x1,H*.86,x2-x1,H*.14)}}}
+/* ink-wash mountains: dark crest that dissolves into mist at the base */
+function mountainsIn(x1,x2,s,e){const ink=mix(mix([64,68,80],[70,48,66],glowAmt*.55),[10,12,30],night);
+ [[.19,.2,.32,11],[.135,.45,.5,37],[.085,.8,.72,73]].forEach(([hk,par,al,sd])=>{const col=mix(ink,sky[2],(1-al)*.7),top=H*(1-hk*1.05),pts=[];
+  ctx.beginPath();ctx.moveTo(x1,H+1);for(let x=x1;x<=x2+5;x+=5){const u=clamp((x-s)/(e-s),0,1),env=Math.pow(Math.sin(u*Math.PI),.55),z=x+landD*par+sd*997;
+   const r=.3+.5*Math.pow(.5+.5*Math.sin(z/230+sd),1.8)+.16*Math.abs(Math.sin(z/97+sd*2))+.05*Math.sin(z/23+sd*3);pts.push([x,H-H*hk*env*r]);ctx.lineTo(x,H-H*hk*env*r)}
+  ctx.lineTo(x2+5,H+1);ctx.closePath();const g=ctx.createLinearGradient(0,top,0,H);g.addColorStop(0,rgba(col,al));g.addColorStop(.45,rgba(col,al*.5));g.addColorStop(1,rgba(mix(col,sky[2],.6),0));ctx.fillStyle=g;ctx.fill();
+  ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=rgba(col,Math.min(1,al*1.35));ctx.lineWidth=1.6+al;ctx.stroke()});
+ const m=ctx.createLinearGradient(0,H*.9,0,H);m.addColorStop(0,rgba(mix(sky[2],WHITE,.35),0));m.addColorStop(1,rgba(mix(sky[2],WHITE,.35),.22*(1-night*.6)));ctx.fillStyle=m;ctx.fillRect(x1,H*.9,x2-x1,H*.1)}
+/* sea with 윤슬 (glints under the sun or moon) */
+function seaIn(x1,x2,s,e){const sh=clamp(H*.075,34,78),y0=H-sh,ramp=x=>clamp(Math.min(x-s,e-x)/110,0,1);
+ const top=mix(mix(sky[2],[48,92,150],.28),[14,20,48],night*.7),bot=mix(top,[8,18,46],.55);
+ ctx.beginPath();ctx.moveTo(x1,H+1);for(let x=x1;x<=x2+4;x+=4){const r=ramp(x);ctx.lineTo(x,H-sh*(r*r*(3-2*r)))}ctx.lineTo(x2+4,H+1);ctx.closePath();
+ const g=ctx.createLinearGradient(0,y0,0,H);g.addColorStop(0,rgba(top));g.addColorStop(1,rgba(bot));ctx.fillStyle=g;ctx.fill();
+ ctx.fillStyle=rgba(mix(sky[2],WHITE,.5),.35*(1-night*.5));ctx.fillRect(Math.max(x1,s+110),y0,Math.min(x2,e-110)-Math.max(x1,s+110),1.2);
+ const h=dispH,day=h>5.4&&h<19.4,p=(h-5.8)/13.2,Lx=night>.5||!day?W*.8:W*(.12+.76*p),I=(night>.5?.55:.9),
+  gc=night>.5?[220,226,255]:mix([255,250,232],[255,186,120],glowAmt),N=Math.round(W/2),span=W*1.4;
+ for(let j=0;j<N;j++){const hx=hash(j*1.7+3),dep=Math.pow(hash(j*5.3+1),1.4),gx=((hx*span-landD*.95)%span+span)%span-W*.2;
+  if(gx<Math.max(x1,s+70)||gx>Math.min(x2,e-70))continue;const gy=y0+3+dep*(sh-6),wid=W*.07*(1+dep*1.6),w=Math.exp(-(((gx-Lx)/wid)**2));
+  const a=I*(.12+.88*w)*Math.pow(Math.max(0,Math.sin(T*2.4+hash(j*7.7)*40)),3);if(a<.02)continue;const len=(2+hash(j*9.1)*7)*(1+dep)*(1+w*.8);
+  ctx.fillStyle=rgba(gc,a);ctx.fillRect(gx-len/2,gy,len,1.2+dep*.8);if(a>.55&&w>.5)glow(gx,gy,6+dep*6,gc,a*.35)}}
+let landD=null;const LANDS=[['town',2.1],['mount',2.3],['sea',2.3]];
+function drawLand(dt){const sp=reduce?.45:1,L=LANDS.map(([k,m])=>[k,Math.max(1700,W*m)]),C=L.reduce((a,b)=>a+b[1],0);
+ if(landD==null){const hm=/land=([\d.]+)/.exec(location.hash);landD=hm?+hm[1]*C:Math.random()*C}landD+=9*U*sp*dt;const dk=fx&&fx.type==='drunk'?fxk:0;if(dk<=.01)return;const ek=dk*dk*(3-2*dk);const base=landD%C;let a=0;ctx.save();ctx.translate(0,(1-ek)*H*.24);
+ for(const[k,len]of L){for(let q=-1;q<=1;q++){const s=a+q*C-base,e=s+len;if(e<=0||s>=W)continue;const x1=Math.max(0,s),x2=Math.min(W,e);
+   ctx.save();ctx.beginPath();ctx.rect(x1,0,x2-x1,H);ctx.clip();if(k==='town')townIn(x1,x2);else if(k==='mount')mountainsIn(x1,x2,s,e);else seaIn(x1,x2,s,e);ctx.restore()}a+=len}ctx.restore()}
 function drawRainbow(){if(rb.a<=.01)return;const cx=rb.x-(T-rb.t0)*4*U,cy=H*1.04,R=Math.max(W,H)*.6,bw=Math.max(5,R*.02);
  const cols=['#ff6b6b','#ffa94d','#ffe066','#8ce99a','#74c0fc','#748ffc','#b197fc'];ctx.save();ctx.globalAlpha=rb.a*.26;ctx.lineWidth=bw*1.25;
  cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.beginPath();ctx.arc(cx,cy,R-i*bw,Math.PI,Math.PI*2);ctx.stroke()});ctx.restore()}
@@ -545,12 +569,12 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  const ease=lp?(1-Math.cos(lp*Math.PI))/2:0;
  wx=W*(W<600?.32:.34)+Math.sin(T*.23)*W*.04;wy=H*.47+Math.sin(T*.6)*H*.08+Math.sin(T*1.7)*5-Math.sin(ease*Math.PI)*50*ws;wrot=Math.cos(T*.6)*.07-ease*Math.PI*2;
  const dk=fx&&fx.type==='drunk'?fxk:0;
- if(dk>0){wx+=Math.sin(T*.9)*W*.05*dk;wy+=(Math.sin(T*1.3)*H*.06+Math.sin(T*3.7)*8)*dk;wrot+=Math.sin(T*2.1)*.35*dk;
+ if(dk>0){wx+=Math.sin(T*.9)*W*.05*dk;wy+=(H*.13+Math.sin(T*1.3)*H*.07+Math.sin(T*3.7)*8)*dk;wrot+=Math.sin(T*2.1)*.35*dk;
   if(T>hicT){hicT=T+3+Math.random()*5;hicAt=T;hiccup()}const hp=T-hicAt;if(hp<.35)wy-=Math.sin(hp/.35*Math.PI)*14*ws}
  if(Math.random()<(mode==='doodle'?.25:.7)){const c=Math.cos(wrot),s=Math.sin(wrot),lx=-95*ws,ly=12*ws;parts.push({x:wx+lx*c-ly*s,y:wy+lx*s+ly*c,vx:-30-Math.random()*30,vy:(Math.random()-.5)*16,life:1,dec:.8+Math.random()*.6,c:BROOMS[look.broom].trail||mix(GLOWC,WHITE,.5),r:1+Math.random()*1.8})}
  // draw
  if(dk>0){ctx.translate(W/2,H/2);ctx.rotate(Math.sin(T*.7)*.03*dk);ctx.scale(1+.02*dk,1+.02*dk);ctx.translate(-W/2,-H/2)}
- drawSky();drawFxSky(dt);drawRainbow();drawTown(dt);
+ drawSky();drawFxSky(dt);drawRainbow();drawLand(dt);
  ents.sort((a,b)=>a.z-b.z);
  for(const e of ents)if(e.z<.82)drawEnt(e);
  drawWitch();
