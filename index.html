@@ -523,7 +523,7 @@ function seaIn(x1,x2,s,e){const sh=clamp(H*.075,34,78),y0=H-sh,ramp=x=>clamp(Mat
   ctx.fillStyle=rgba(gc,a);ctx.fillRect(gx-len/2,gy,len,1.2+dep*.8);if(a>.55&&w>.5)glow(gx,gy,6+dep*6,gc,a*.35)}}
 let landD=null;const LANDS=[['town',2.1],['mount',2.3],['sea',2.3]];
 function drawLand(dt){const sp=reduce?.45:1,L=LANDS.map(([k,m])=>[k,Math.max(1700,W*m)]),C=L.reduce((a,b)=>a+b[1],0);
- if(landD==null){const hm=/land=([\d.]+)/.exec(location.hash);landD=hm?+hm[1]*C:Math.random()*C}landD+=9*U*sp*dt*(cups>=3&&!fall&&witchZone!=='sea'?22:1);witchZone=null;const dk=fall?1:fx&&fx.type==='drunk'?fxk:0;if(dk<=.01)return;const ek=dk*dk*(3-2*dk),dt0=(document.querySelector('.dock')||{getBoundingClientRect:()=>({top:H})}).getBoundingClientRect().top,lk=W<760?clamp((H-dt0+H*.07)/(H*.1),1,2.8):1,shift=(1-ek)*H*.24*lk;const base=landD%C;let a=0;ctx.save();ctx.translate(0,shift);if(lk>1){ctx.translate(0,H);ctx.scale(1,lk);ctx.translate(0,-H)}
+ if(landD==null){const hm=/land=([\d.]+)/.exec(location.hash);landD=hm?+hm[1]*C:Math.random()*C}landD+=9*U*sp*dt*(cups>=3&&!fall&&witchZone!=='sea'?22:1);witchZone=null;const dk=drunkDesc();if(dk<=.01)return;const ek=dk,dt0=(document.querySelector('.dock')||{getBoundingClientRect:()=>({top:H})}).getBoundingClientRect().top,lk=W<760?clamp((H-dt0+H*.07)/(H*.1),1,2.8):1,shift=(1-ek)*H*.24*lk;const base=landD%C;let a=0;ctx.save();ctx.translate(0,shift);if(lk>1){ctx.translate(0,H);ctx.scale(1,lk);ctx.translate(0,-H)}
  for(const[k,len]of L){for(let q=-1;q<=1;q++){const s=a+q*C-base,e=s+len;if(e<=0||s>=W)continue;const x1=Math.max(0,s),x2=Math.min(W,e);if(wx>=s+140&&wx<=e-140)witchZone=k;if(k==='sea')seaY=H-clamp(H*.075,34,78)*lk+shift;
    ctx.save();ctx.beginPath();ctx.rect(x1,0,x2-x1,H);ctx.clip();if(k==='town')townIn(x1,x2);else if(k==='mount')mountainsIn(x1,x2,s,e);else seaIn(x1,x2,s,e);ctx.restore()}a+=len}ctx.restore()}
 function drawRainbow(){if(rb.a<=.01)return;const cx=rb.x-(T-rb.t0)*4*U,cy=H*1.04,R=Math.max(W,H)*.6,bw=Math.max(5,R*.02);
@@ -573,7 +573,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  const ease=lp?(1-Math.cos(lp*Math.PI))/2:0;
  wx=W*(W<600?.32:.34)+Math.sin(T*.23)*W*.04;wy=H*.47+Math.sin(T*.6)*H*.08+Math.sin(T*1.7)*5-Math.sin(ease*Math.PI)*50*ws;wrot=Math.cos(T*.6)*.07-ease*Math.PI*2;
  const dk=fx&&fx.type==='drunk'?fxk:0;
- if(dk>0){const lv=cups>=2?1.6:1;wx+=Math.sin(T*.9)*W*.05*dk;wy+=(H*.13*lv+Math.sin(T*1.3)*H*.07+Math.sin(T*3.7)*8)*dk;wrot+=Math.sin(T*2.1)*.35*dk;
+ if(dk>0){const lv=cups>=2?1.6:1;wx+=Math.sin(T*.9)*W*.05*dk;wy+=H*.13*lv*drunkDesc()+(Math.sin(T*1.3)*H*.07+Math.sin(T*3.7)*8)*dk;wrot+=Math.sin(T*2.1)*.35*dk;
   if(cups>=2){if(T>slipAt+4+Math.random()*3){slipAt=T;labels.push({t:'💦',x:wx+20*ws,y:wy-30*ws,life:1.2,s:14})}const sp2=T-slipAt;if(sp2<.6){const q=Math.sin(sp2/.6*Math.PI);wy+=q*22*ws;wrot+=q*.3}}
   if(cups>=3&&fx)fx.until=Math.max(fx.until,T+8);
   if(cups>=3&&!fall&&witchZone==='sea'&&fxk>.95){fall={t0:T,y0:wy,r0:wrot};burst(wx,wy,10,[WHITE,[200,230,255]])}
@@ -715,6 +715,7 @@ const loadJ=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k
 const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const potions=loadJ('hush-potions',{}),found=loadJ('hush-recipes',{});
 let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,witchZone=null,seaY=0;const meteors=[],bubbles=[];
+function drunkDesc(){if(fall)return 1;if(!fx||fx.type!=='drunk')return 0;const a=clamp((T-fx.t0)/7,0,1),b=clamp((fx.until-T)/4,0,1);return Math.min(a*a*(3-2*a),b)}
 function fxK(){if(!fx)return 0;const a=clamp((T-fx.t0)/2.5,0,1),b=clamp((fx.until-T)/3,0,1);if(T>fx.until){fx=null;return 0}return Math.min(a,b)}
 function gurgle(){const o=document.createElement('div');o.id='dive';o.setAttribute('role','dialog');o.setAttribute('aria-label','물결의 숲으로');
  o.style.cssText='position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#e8f2ff;font-family:"Gowun Batang",serif;background:linear-gradient(#16365f,#071530);opacity:0;transition:opacity 2.2s';
