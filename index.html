@@ -232,33 +232,33 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  smoothPath(J([[-5,-31],[7,-31],[17,3],[2,9],[-22,8]],4));paint(P.dress);
  drawLeg(6,5,18,10,15,22,false,P);
  smoothPath(J([[-4,-46],[-15,-34+w1*.5],[-12,-25],[-2,-30],[2,-38]],7));paint(P.hat);
- if(cast&&cast.kind==='potion'){const p=clamp((T-cast.t0)/CAST,0,1),ss=t=>t*t*(3-2*t),a0=.91,col=cast.col;
-  let a,L=30,tilt;if(cast.drink){const k=p<.3?ss(p/.3):p<.75?1:1-ss((p-.75)/.25);a=a0+(-.95-a0)*k;L=30-17*k;tilt=-.4-k*1.9}
-  else{const k=p<.3?ss(p/.3):p<.72?1:1-ss((p-.72)/.28);a=a0+(-1.25-a0)*k;tilt=k*(p>.3&&p<.72?.35+Math.sin(T*28)*.25:.3)}
-  const hx=1+Math.cos(a)*L,hy=-25+Math.sin(a)*L;
-  ctx.save();ctx.translate(hx,hy);ctx.rotate(tilt);ctx.fillStyle=col;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(-3.6,-2);ctx.lineTo(3.6,-2);ctx.lineTo(4.2,7);ctx.quadraticCurveTo(0,10,-4.2,7);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-1.6,-6,3.2,4);ctx.fillStyle='#a87a4a';if(p<.3)ctx.fillRect(-1.9,-8.5,3.8,3);ctx.restore();
-  seg(1,-25,hx,hy,P.dress,4,8);circPath(hx,hy,2.8,9);paint(P.face,1.6);
-  const c=Math.cos(wrot),sn=Math.sin(wrot),tx=hx+Math.sin(tilt)*8,ty=hy-Math.cos(tilt)*8,WX=wx+ws*(tx*c-ty*sn),WY=wy+ws*(tx*sn+ty*c);cast.tip=[WX,WY];
-  if(!cast.drink&&p>.3&&p<.72)for(let i=0;i<3;i++)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*90,vy:-140-Math.random()*120,life:1,dec:.8+Math.random()*.4,c:hex(col),r:1.6+Math.random()*2.2,g:120});
-  if(cast.drink&&p>.35&&p<.7&&Math.random()<.3)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*20,vy:-20,life:1,dec:1.6,c:hex(col),r:1.2})}
- else if(cast){const p=clamp((T-cast.t0)/CAST,0,1),a0=.91,ss=t=>t*t*(3-2*t),a=p<.35?a0+(-1.35-a0)*ss(p/.35):p<.62?-1.35+(.15+1.35)*ss((p-.35)/.27):.15+(a0-.15)*ss((p-.62)/.38);
+ if(cast&&cast.kind!=='potion'){const p=clamp((T-cast.t0)/cast.dur,0,1),a0=.91,ss=t=>t*t*(3-2*t),a=p<.35?a0+(-1.35-a0)*ss(p/.35):p<.62?-1.35+(.15+1.35)*ss((p-.35)/.27):.15+(a0-.15)*ss((p-.62)/.38);
   const hx=1+Math.cos(a)*30,hy=-25+Math.sin(a)*30,tx=hx+Math.cos(a-.35)*17,ty=hy+Math.sin(a-.35)*17;
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
   starPath(tx,ty,3.6,5,88,T*3);ctx.fillStyle='#fff3b0';ctx.fill();
   seg(1,-25,hx,hy,P.dress,4,8);circPath(hx,hy,2.8,9);paint(P.face,1.6);
   const c=Math.cos(wrot),sn=Math.sin(wrot),WX=wx+ws*(tx*c-ty*sn),WY=wy+ws*(tx*sn+ty*c);cast.tip=[WX,WY];glow(tx,ty,9,[255,240,180],.7);
   if(p>.2&&p<.75)for(let i=0;i<2;i++)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40,life:1,dec:1.3,c:[[255,236,170],[210,190,255],WHITE][i%3],r:1.2+Math.random()*1.8})}
- else{seg(1,-25,21,2,P.dress,4,8);circPath(22,2,2.8,9);paint(P.face,1.6)}
+ else if(!cast){seg(1,-25,21,2,P.dress,4,8);circPath(22,2,2.8,9);paint(P.face,1.6)}
  circPath(4,-38,8.5,10);paint(P.face);
  if(fx&&fx.type==='drunk'&&fxk>0){ctx.fillStyle=`rgba(255,120,140,${.55*fxk})`;ctx.beginPath();ctx.ellipse(8,-35.5,3,1.8,0,0,7);ctx.fill()}
  ctx.fillStyle='#1b1430';ctx.beginPath();ctx.arc(8.6,-39,1.4,0,7);ctx.fill();
- {const cp=cast?clamp((T-cast.t0)/CAST,0,1):0,hop=cast?Math.abs(Math.sin(cp*Math.PI*3))*(1-cp)*5:0,tl=cast?Math.sin(cp*Math.PI*4)*.18*(1-cp):0;
+ {const cp=cast?clamp((T-cast.t0)/cast.dur,0,1):0,hop=cast?Math.abs(Math.sin(cp*Math.PI*3))*(1-cp)*5:0,tl=cast?Math.sin(cp*Math.PI*4)*.18*(1-cp):0;
  ctx.save();ctx.translate(2,-45-hop);ctx.rotate(tl);ctx.translate(-2,45);
  polyPath(J([[-9,-45],[13,-45],[2,-60],[-17-hop*1.2,-75+w1*.4-hop*.6]],11));paint(P.hat);
  ellPath(2,-45,16,3.6,0,12);paint(P.hat);
  starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
+ if(cast&&cast.kind==='potion'){const p=clamp((T-cast.t0)/cast.dur,0,1),ss=t=>t*t*(3-2*t),a0=.91,col=cast.col;
+  let a,L=30,tilt;if(cast.drink){const k=p<.22?ss(p/.22):p<.74?1:1-ss((p-.74)/.26);a=a0+(-.62-a0)*k;L=30-16*k;tilt=-.3-k*(1.7+Math.sin(T*3)*.15)}
+  else{const k=p<.22?ss(p/.22):p<.72?1:1-ss((p-.72)/.28);a=a0+(-.72-a0)*k;L=32;tilt=k*(p>.25&&p<.68?.5+Math.sin(T*16)*.3:.3)}
+  const hx=1+Math.cos(a)*L,hy=-25+Math.sin(a)*L;
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(tilt);ctx.scale(1.25,1.25);ctx.fillStyle=col;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-3.6,-2);ctx.lineTo(3.6,-2);ctx.lineTo(4.2,7);ctx.quadraticCurveTo(0,10,-4.2,7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-1.6,-6,3.2,4);ctx.fillStyle='#a87a4a';if(p<.22)ctx.fillRect(-1.9,-8.5,3.8,3);ctx.restore();
+  seg(1,-25,hx,hy,P.dress,4,8);circPath(hx,hy,2.8,9);paint(P.face,1.6);
+  const c=Math.cos(wrot),sn=Math.sin(wrot),tx=hx+Math.sin(tilt)*8,ty=hy-Math.cos(tilt)*8,WX=wx+ws*(tx*c-ty*sn),WY=wy+ws*(tx*sn+ty*c);cast.tip=[WX,WY];
+  if(!cast.drink&&p>.25&&p<.68)for(let i=0;i<2;i++)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*90,vy:-140-Math.random()*120,life:1,dec:.8+Math.random()*.4,c:hex(col),r:1.6+Math.random()*2.2,g:120});
+  if(cast.drink&&p>.25&&p<.7&&Math.random()<.3)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*20,vy:-20,life:1,dec:1.6,c:hex(col),r:1.2})}
  if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}
  ctx.restore()}
 
@@ -317,9 +317,9 @@ function petEars(PT,x,y){const f=PT.fur;
 let taming=null,moonLove=0,cast=null;const flashes=[];
 function drawFlashes(){for(let i=flashes.length-1;i>=0;i--){const f=flashes[i],q=(T-f.t0)/.5;if(q>=1){flashes.splice(i,1);continue}const r=(6+q*20)*Math.max(ws,1),a=1-q;
  glow(f.x,f.y,r*2.2,[255,240,190],a*.8);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(q*.8);ctx.fillStyle=`rgba(255,252,236,${a})`;ctx.beginPath();for(let k=0;k<8;k++){const ang=k*Math.PI/4,rr=k%2?r*.28:r;ctx.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr)}ctx.closePath();ctx.fill();ctx.restore()}}const CAST=1.15;
-function castMagic(apply,o={}){if(cast){if(!cast.done)cast.apply();cast=null}cast=Object.assign({t0:T,apply,done:false},o);if(o.kind==='potion'){if(o.drink)setTimeout(gulp,520);else setTimeout(splashSnd,450)}else swish()}
-function usePotion(k){castMagic(()=>startFx(k),{kind:'potion',col:POTIONS[k].col,drink:k==='drunk'})}
-function gulp(){if(!AC||!soundOn)return;const t=AC.currentTime;for(let i=0;i<2;i++){const st=t+i*.22,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(260,st);o.frequency.exponentialRampToValueAtTime(120,st+.1);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.16,st+.015);g.gain.exponentialRampToValueAtTime(.0001,st+.13);o.connect(g);g.connect(master);o.start(st);o.stop(st+.15)}}
+function castMagic(apply,o={}){if(cast){if(!cast.done)cast.apply();cast=null}cast=Object.assign({t0:T,apply,done:false,dur:CAST},o);if(o.kind==='potion'){if(o.drink){setTimeout(gulp,900);setTimeout(gulp,1500)}else{setTimeout(splashSnd,800);setTimeout(splashSnd,1350)}}else swish()}
+function usePotion(k){castMagic(()=>startFx(k),{kind:'potion',col:POTIONS[k].col,drink:k==='drunk',dur:3,at:.7})}
+function gulp(){if(!AC||!soundOn)return;const t=AC.currentTime;for(let i=0;i<1;i++){const st=t+i*.22,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(260,st);o.frequency.exponentialRampToValueAtTime(120,st+.1);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.16,st+.015);g.gain.exponentialRampToValueAtTime(.0001,st+.13);o.connect(g);g.connect(master);o.start(st);o.stop(st+.15)}}
 function splashSnd(){if(!AC||!soundOn)return;const t=AC.currentTime;for(let i=0;i<6;i++){const st=t+i*.05+Math.random()*.03,o=AC.createOscillator(),g=AC.createGain(),f=900+Math.random()*1400;o.frequency.setValueAtTime(f,st);o.frequency.exponentialRampToValueAtTime(f*1.6,st+.05);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.04,st+.005);g.gain.exponentialRampToValueAtTime(.0001,st+.08);o.connect(g);g.connect(master);o.start(st);o.stop(st+.1)}}
 function swish(){if(!AC||!soundOn)return;const t=AC.currentTime+.32,src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),n=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  src.buffer=n;bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.3);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+.35);src.connect(bp);bp.connect(g);g.connect(master);src.start(t)}
@@ -509,7 +509,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   e.yy=e.y+bob;if(e.x<-380)ents.splice(i,1)}
  // witch
  if(catHappy>0)catHappy-=dt;
- if(cast){const p=(T-cast.t0)/CAST;if(!cast.done&&p>=.62){cast.done=true;if(cast.tip){flashes.push({x:cast.tip[0],y:cast.tip[1],t0:T});burst(cast.tip[0],cast.tip[1],12,[[255,240,180],WHITE])}cast.apply()}if(p>=1)cast=null}
+ if(cast){const p=(T-cast.t0)/cast.dur;if(!cast.done&&p>=(cast.at||.62)){cast.done=true;if(cast.tip){flashes.push({x:cast.tip[0],y:cast.tip[1],t0:T});burst(cast.tip[0],cast.tip[1],12,[[255,240,180],WHITE])}cast.apply()}if(p>=1)cast=null}
  if(catA>=0){const pa=catA;catA+=dt;const c=Math.cos(wrot),s=Math.sin(wrot),lx=GRIP[0]*ws,ly=GRIP[1]*ws,gx=wx+lx*c-ly*s,gy=wy+lx*s+ly*c;
   if(!meowed&&catA>.28){meowed=true;labels.push({t:{cat:'🙀',rabbit:'🐰',fox:'🦊',frog:'🐸',owl:'🦉'}[look.pet]+'!!',x:gx-34*ws,y:gy+30*ws,life:1.5,s:15});petSound(true)}
   if(look.pet!=='owl'&&pa<C0+.05&&catA>=C0+.05)labels.push({t:'💦',x:gx-20*ws,y:gy+6*ws,life:1.3,s:13});
