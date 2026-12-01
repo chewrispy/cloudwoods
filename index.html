@@ -271,7 +271,6 @@ function drawHair(col){
 const PETS={
  cat:{name:'검은 고양이',fur:'#141019',eye:'#ffd45e',ears:'cat',tail:'cat'},
  rabbit:{name:'아기 토끼',fur:'#f1ece4',eye:'#2a1e2a',ears:'rabbit',tail:'puff',inner:'#f6b7c8'},
- fox:{name:'아기 여우',fur:'#e8833a',eye:'#2a1a10',ears:'fox',tail:'fox',tip:'#fff6ea'},
  frog:{name:'개구리',fur:'#7cc35a',eye:'#1a2a10',ears:'frog',tail:'none'},
  owl:{name:'아기 부엉이',fur:'#7a6a8e',eye:'#2a2244',ears:'owl',tail:'none',belly:'#b9adcc'}};
 const OUTFITS={
@@ -286,20 +285,22 @@ const BROOMS={
  flower:{name:'꽃 빗자루',dot:'#f2a0c0',c:{stick:'#7a5a3a',bris:'#f2a0c0'},trail:[255,190,215]},
  star:{name:'별 빗자루',dot:'#ffd76a',c:{stick:'#e8b84a',bris:'#fff0b0'},trail:[255,226,120]}};
 const look=Object.assign({pet:'cat',outfit:'classic',broom:'wood'},(()=>{try{return JSON.parse(localStorage.getItem('hush-look')||'{}')}catch(e){return{}}})());
-let owlTamed=false;try{owlTamed=localStorage.getItem('hush-owl')==='1'}catch(e){}
-if(!PETS[look.pet]||(look.pet==='owl'&&!owlTamed))look.pet='cat';if(!OUTFITS[look.outfit])look.outfit='classic';if(!BROOMS[look.broom])look.broom='wood';
+const friends={cat:1};try{Object.assign(friends,JSON.parse(localStorage.getItem('hush-friends2')||'{}'));friends.cat=1}catch(e){}
+let owlTamed=!!friends.owl;
+if(!PETS[look.pet]||!friends[look.pet])look.pet='cat';if(!OUTFITS[look.outfit])look.outfit='classic';if(!BROOMS[look.broom])look.broom='wood';
 const mixHex=(h,k)=>rgba(mix(hex(h),[0,0,0],k));
 function petEars(PT,x,y){const f=PT.fur;
  if(PT.ears==='cat'){polyPath([[x-5.5,y-2],[x-4.5,y-10],[x-1,y-4]]);paint(f);polyPath([[x+5.5,y-2],[x+4.5,y-10],[x+1,y-4]]);paint(f)}
  else if(PT.ears==='fox'){polyPath([[x-5.8,y-2],[x-5.5,y-12.5],[x-.6,y-4.5]]);paint(f);polyPath([[x+5.8,y-2],[x+5.5,y-12.5],[x+.6,y-4.5]]);paint(f);
   ctx.fillStyle='#3a2014';for(const m of[-1,1]){ctx.beginPath();ctx.moveTo(x+m*5.6,y-12.5);ctx.lineTo(x+m*4.6,y-9.5);ctx.lineTo(x+m*6,y-9.8);ctx.fill()}}
  else if(PT.ears==='rabbit'){for(const m of[-1,1]){ellPath(x+m*2.4,y-10,1.9,6.5,m*.15,44+m);paint(f);ctx.fillStyle=PT.inner;ctx.beginPath();ctx.ellipse(x+m*2.4,y-10,.8,4.6,m*.15,0,7);ctx.fill()}}}
-let taming=null;
-function drawTaming(){if(!taming)return;const p=clamp((T-taming.t0)/1.6,0,1),e=p*p*(3-2*p),[px,py]=petPos(),x=taming.x0+(px-taming.x0)*e,y=taming.y0+(py-taming.y0)*e-Math.sin(p*Math.PI)*70;
- if(Math.random()<.5)parts.push({x,y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:1,dec:1.5,c:[255,190,215],r:1.5+Math.random()*1.5});
- ctx.save();ctx.translate(x,y);ctx.scale(ws*1.1,ws*1.1);owlBody(PETS.owl,false,Math.sin(T*26));ctx.restore();
- if(p>=1){taming=null;owlTamed=true;look.pet='owl';try{localStorage.setItem('hush-owl','1');localStorage.setItem('hush-look',JSON.stringify(look))}catch(err){}
-  burst(px,py,30,[[255,170,200],WHITE,[255,236,170]]);labels.push({t:'♡',x:px,y:py-24*ws,life:1.5});catHappy=1.8;hoot();chime('star')}}
+let taming=null,moonLove=0;
+function drawTaming(){if(!taming)return;const key=taming.key||'owl',dur=key==='rabbit'?2.2:1.6,p=clamp((T-taming.t0)/dur,0,1),e=p*p*(3-2*p),[px,py]=petPos();
+ let x=taming.x0+(px-taming.x0)*e,y=taming.y0+(py-taming.y0)*e-Math.sin(p*Math.PI)*70;if(key==='rabbit')y-=Math.abs(Math.sin(p*Math.PI*4))*26*(1-p);if(key==='frog')y-=Math.abs(Math.sin(p*Math.PI*2))*30*(1-p);
+ if(Math.random()<.5)parts.push({x,y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:1,dec:1.5,c:key==='frog'?[190,255,170]:key==='rabbit'?[255,246,210]:[255,190,215],r:1.5+Math.random()*1.5});
+ ctx.save();ctx.translate(x,y);ctx.scale(ws*1.1,ws*1.1);if(key==='owl')owlBody(PETS.owl,false,Math.sin(T*26));else drawCat(key,true);ctx.restore();
+ if(p>=1){taming=null;friends[key]=1;owlTamed=!!friends.owl;look.pet=key;try{localStorage.setItem('hush-friends2',JSON.stringify(friends));localStorage.setItem('hush-look',JSON.stringify(look))}catch(err){}
+  burst(px,py,30,[[255,170,200],WHITE,[255,236,170]]);labels.push({t:'♡',x:px,y:py-24*ws,life:1.5});catHappy=1.8;petSound(false);chime('star')}}
 function owlBody(PT,blink,flap){const f=PT.fur;
  if(flap!=null){for(const m of[-1,1]){ctx.save();ctx.translate(m*5,-2);ctx.rotate(m*(-.6+flap*.9));ellPath(m*5,0,7,3,0,60+m);paint(f);ctx.restore()}}
  else for(const m of[-1,1]){ellPath(m*6,1,2.6,5.5,m*.25,62+m);paint(mixHex(f,.18))}
@@ -311,13 +312,13 @@ function owlBody(PT,blink,flap){const f=PT.fur;
 function drawOwlFly(){const PT=PETS.owl,k=clamp((catA-.2)/(OVER-.2),0,1);
  ctx.save();ctx.translate(GRIP[0],GRIP[1]);ctx.rotate(-wrot);ctx.translate(-8+Math.sin(k*Math.PI*2)*16,-24-Math.sin(k*Math.PI)*18);ctx.rotate(Math.sin(T*6)*.12);
  owlBody(PT,false,Math.sin(catA*26));ctx.restore()}
-function drawCat(){const PT=PETS[look.pet],fur=PT.fur,sw=Math.sin(T*2.2)*(catHappy>0?7:3);let bob=Math.sin(T*1.7)*.6,tilt=0,legs=0;
- if(catA>=OVER&&catA<CEND){const q=(catA-OVER)/(CEND-OVER),e=q*q*(3-2*q);bob+=10*(1-e)+Math.sin(catA*36)*(1-e)*.8;tilt=-.6*(1-e);legs=1-e}
- else if(catA>=CEND)bob-=Math.sin(clamp((catA-CEND)/.25,0,1)*Math.PI)*3;
+function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.sin(T*2.2)*(catHappy>0&&!free?7:3);let bob=free?0:Math.sin(T*1.7)*.6,tilt=0,legs=0;
+ if(!free&&catA>=OVER&&catA<CEND){const q=(catA-OVER)/(CEND-OVER),e=q*q*(3-2*q);bob+=10*(1-e)+Math.sin(catA*36)*(1-e)*.8;tilt=-.6*(1-e);legs=1-e}
+ else if(!free&&catA>=CEND)bob-=Math.sin(clamp((catA-CEND)/.25,0,1)*Math.PI)*3;
  if(PT.ears==='frog'&&catHappy>0)bob-=Math.abs(Math.sin(catHappy*9))*4;
- if(PT.ears==='owl'){ctx.save();ctx.translate(-34,bob-4);ctx.rotate(tilt*.3);owlBody(PT,catHappy>0||(T+2.1)%5<.14,catHappy>0?Math.sin(T*22)*.5:null);
+ if(PT.ears==='owl'){ctx.save();ctx.translate(free?0:-34,bob-4);ctx.rotate(tilt*.3);owlBody(PT,catHappy>0||(T+2.1)%5<.14,catHappy>0?Math.sin(T*22)*.5:null);
   ctx.fillStyle='#f0b45a';ctx.beginPath();ctx.arc(-2,7.4,1.3,0,7);ctx.arc(2,7.4,1.3,0,7);ctx.fill();ctx.restore();return}
- ctx.save();ctx.translate(-36,bob);ctx.rotate(tilt);
+ ctx.save();ctx.translate(free?-3:-36,bob);ctx.rotate(tilt);
  if(legs>0){const kick=Math.sin(catA*34)*3;ctx.strokeStyle=fur;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-4,6);ctx.lineTo(-6+kick,6+10*legs);ctx.moveTo(-1,7);ctx.lineTo(1-kick,7+9*legs);ctx.stroke()}
  if(PT.tail==='cat'){ctx.strokeStyle=fur;ctx.lineWidth=3.2;ctx.beginPath();ctx.moveTo(-6,6);ctx.bezierCurveTo(-16,4,-14+sw,-10,-20+sw,-14);ctx.stroke();ctx.strokeStyle=RIM;ctx.lineWidth=.8;ctx.stroke()}
  else if(PT.tail==='fox'){smoothPath([[-5,3],[-14,2],[-21+sw,-6],[-23+sw,-13],[-18+sw,-11],[-12,-4],[-5,7]]);paint(fur);ctx.fillStyle=PT.tip;ctx.beginPath();ctx.ellipse(-21.5+sw,-11.5,2.6,3,.4,0,7);ctx.fill()}
@@ -421,7 +422,8 @@ function drawSky(){
  // moon
  if(night>.05){const mx=W*.8,my=H*.17,r=20*Math.max(U,.8);ctx.globalAlpha=night;if(mode!=='doodle')glow(mx,my,r*5,[210,215,255],.35);
   ctx.save();ctx.translate(mx,my);ctx.beginPath();ctx.arc(0,0,r,1.008,Math.PI*2-1.008,false);ctx.arc(r*.45,0,r*.85,-1.473,1.473,true);ctx.closePath();
-  ctx.fillStyle='#fff6d6';ctx.fill();if(mode==='doodle'){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.stroke()}ctx.restore();ctx.globalAlpha=1}
+  ctx.fillStyle='#fff6d6';ctx.fill();if(mode==='doodle'){ctx.strokeStyle=INK;ctx.lineWidth=2.2;ctx.stroke()}ctx.restore();ctx.globalAlpha=1;
+  if(moonLove&&!friends.rabbit){ctx.font='13px "Gowun Batang"';ctx.textAlign='center';for(let i=0;i<3;i++){ctx.fillStyle=i<moonLove?'#ff8fb1':'rgba(255,255,255,.45)';ctx.fillText(i<moonLove?'♥':'♡',mx+(i-1)*12,my-r*1.6)}}}
  // dreamy haze & bokeh
  if(mode!=='doodle'){const f=ctx.createLinearGradient(0,H*.6,0,H);f.addColorStop(0,rgba(sky[2],0));f.addColorStop(1,rgba(mix(sky[2],WHITE,.3),.35));ctx.fillStyle=f;ctx.fillRect(0,H*.6,W,H*.4);
   for(const b of BOKEH){const x=((b.x*W-T*12*b.v)%(W+80)+W+80)%(W+80)-40,y=b.y*H+Math.sin(T*.3+b.x*9)*14;glow(x,y,b.r*Math.max(U,.8),mix(GLOWC,WHITE,.4),.12+night*.08)}}}
@@ -527,6 +529,9 @@ const endPress=ev=>{if(!press)return;clearTimeout(press.tm);const wasDraw=!!draw
 cv.addEventListener('pointerup',endPress);cv.addEventListener('pointercancel',endPress);
 function handleTap(x,y){
  if(!firstTap){firstTap=true;setTimeout(()=>document.getElementById('hint').style.opacity=0,2500)}
+ for(const b of bubbles)if(b.frog&&Math.hypot(x-b.x,y-b.y)<b.r+12){bubbles.splice(bubbles.indexOf(b),1);burst(b.x,b.y,18,[[190,240,255],WHITE,[190,255,170]]);popSnd();if(!taming)taming={t0:T,x0:b.x,y0:b.y,key:'frog'};return}
+ if(night>.4){const mx=W*.8,my=H*.17,r=20*Math.max(U,.8);if(Math.hypot(x-mx,y-my)<r*1.9){burst(mx,my,10,[[255,246,210],WHITE]);moonThud();
+  if(!friends.rabbit&&!taming){moonLove++;if(moonLove>=3){moonLove=0;taming={t0:T,x0:mx,y0:my,key:'rabbit'}}}return}}
  {const c=Math.cos(wrot),s=Math.sin(wrot),lx=-30*ws,ly=-4*ws,cx=wx+lx*c-ly*s,cy=wy+lx*s+ly*c;
   if(Math.hypot(x-cx,y-cy)<26*Math.max(ws,1)&&loopP<0&&catA<0){catHappy=1.8;labels.push({t:'♡',x:cx,y:cy-22*ws,life:1.3});petSound(false);return}}
  if(Math.hypot(x-wx,y-(wy-20*ws))<55*ws){if(loopP<0){loopP=0;catA=0;meowed=false;catHappy=0;burst(wx,wy,14,[GLOWC,WHITE,[255,220,140]])}return}
@@ -537,7 +542,7 @@ function handleTap(x,y){
  if(NAMES[e.k]){ents.splice(ents.indexOf(e),1);burst(e.x,e.yy,16,[JAR[e.k],WHITE]);labels.push({t:NAMES[e.k],x:e.x,y:e.yy-18,life:1.4});
   const r=document.getElementById('j-'+e.k).getBoundingClientRect();flights.push({k:e.k,x0:e.x,y0:e.yy,tx:r.left+r.width/2,ty:r.top+r.height/2,p:0,c:JAR[e.k],ph:phase(dispH)});chime(e.k)}
  else if(e.k==='fly'){for(const f of ents)if(f.k==='fly'&&Math.hypot(f.x-e.x,f.yy-e.yy)<130)f.talk=2.4;burst(e.x,e.yy,8,[[214,255,140]]);chime('fly')}
- else if(e.k==='owl'){e.happy=1.6;hoot();if(!owlTamed&&!taming){e.love=(e.love||0)+1;burst(e.x,e.yy-e.size,6,[[255,170,200],WHITE]);if(e.love>=3){ents.splice(ents.indexOf(e),1);taming={t0:T,x0:e.x,y0:e.yy-e.size*.8}}}else labels.push({t:'♪',x:e.x+e.size,y:e.yy-e.size*1.6,life:1.4})}
+ else if(e.k==='owl'){e.happy=1.6;hoot();if(!owlTamed&&!taming){e.love=(e.love||0)+1;burst(e.x,e.yy-e.size,6,[[255,170,200],WHITE]);if(e.love>=3){ents.splice(ents.indexOf(e),1);taming={t0:T,x0:e.x,y0:e.yy-e.size*.8,key:'owl'}}}else labels.push({t:'♪',x:e.x+e.size,y:e.yy-e.size*1.6,life:1.4})}
  else if(e.k==='animal'){if(e.hop<=0)e.hop=1;chime('animal');labels.push({t:'♡',x:e.x,y:e.yy-e.size,life:1.3});burst(e.x,e.yy-e.size*.5,8,[WHITE,[255,200,220]])}}
 function seg2(id,attr,fn){const g=document.getElementById(id);g.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  for(const x of g.children)x.setAttribute('aria-pressed',x===b?'true':'false');fn(b.dataset[attr])})}
@@ -590,6 +595,8 @@ function petSound(scared){if(!AC||!soundOn)return;const t=AC.currentTime;
  if(look.pet==='fox'){for(let i=0;i<(scared?2:1);i++){const st=t+i*.22,o=AC.createOscillator(),bp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(800,st);o.frequency.linearRampToValueAtTime(scared?1500:1250,st+.07);o.frequency.linearRampToValueAtTime(950,st+.18);
   bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=2;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.14,st+.02);g.gain.exponentialRampToValueAtTime(.0001,st+.2);o.connect(bp);bp.connect(g);g.connect(master);o.start(st);o.stop(st+.22)}return}
  mkFrog(AC,master,t,scared,.18)}
+function moonThud(){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(60,t+.15);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(master);o.start(t);o.stop(t+.27)}
+function popSnd(){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(1400,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1)}
 function twinkle(){if(!AC||!soundOn)return;const t=AC.currentTime,n=[1318.5,1568,1760,2093,2349][Math.random()*5|0],o=AC.createOscillator(),g=AC.createGain();o.frequency.value=n;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+.55)}
 function hoot(){if(AC&&soundOn)mkHoot(AC,master,AC.currentTime,.1)}
 function flockSound(bat){if(!AC||!soundOn)return;const t=AC.currentTime,sr=AC.sampleRate;
@@ -643,9 +650,11 @@ function drawFxSky(dt){if(!fx)return;const k=fxk;
   const tx=m.x-m.vx*.16,ty=m.y-m.vy*.16,g=ctx.createLinearGradient(m.x,m.y,tx,ty);g.addColorStop(0,rgba([255,250,225],m.life));g.addColorStop(1,'rgba(255,250,225,0)');
   ctx.strokeStyle=g;ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();glow(m.x,m.y,10,[255,240,190],m.life*.8)}}
 function drawFxFront(dt){if(fx&&fx.type==='bubble'&&Math.random()<dt*6*fxk)bubbles.push({x:Math.random()*W,y:H+20,r:6+Math.random()*16,v:30+Math.random()*40,ph:Math.random()*6});
+ if(fx&&fx.type==='bubble'&&!friends.frog&&!taming&&T-fx.t0>3&&!bubbles.some(b=>b.frog)&&Math.random()<dt/4)bubbles.push({x:W*(.25+Math.random()*.5),y:H+30,r:26*Math.max(U,.9),v:34,ph:Math.random()*6,frog:1});
  if(fx&&fx.type==='firefly'&&Math.random()<dt*.6*fxk)addFlies(W+40);
  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*dt;b.x+=Math.sin(T*1.5+b.ph)*.5;if(b.y<-40){bubbles.splice(i,1);continue}
   ctx.strokeStyle=`hsla(${(T*60+b.ph*60)%360},90%,85%,.75)`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();
+  if(b.frog){ctx.save();ctx.translate(b.x,b.y+3);ctx.scale(b.r/16,b.r/16);ctx.rotate(Math.sin(T*2)*.15);drawCat('frog',true);ctx.restore()}
   ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.18,0,7);ctx.fill()}}
 let sel=[];const brew=document.getElementById('brew'),result=document.getElementById('result'),cauldron=document.getElementById('cauldron');
 function liqCol(){if(!sel.length)return'#4b3d7a';const c=sel.map(k=>hex(ICOL[k])).reduce((a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]).map(v=>v/sel.length);return rgba(c)}
@@ -675,7 +684,7 @@ function renderPotions(){document.getElementById('potions').innerHTML=Object.key
 const magic=document.getElementById('magic'),PEMO={cat:'🐈‍⬛',rabbit:'🐇',fox:'🦊',frog:'🐸',owl:'🦉'};
 function petPos(){const c=Math.cos(wrot),s=Math.sin(wrot),lx=-30*ws,ly=-4*ws;return[wx+lx*c-ly*s,wy+lx*s+ly*c]}
 function renderMagic(){const chip=(g,k,o,icon)=>`<button class="mchip" data-g="${g}" data-v="${k}" aria-pressed="${look[g]===k}">${icon}${o.name}</button>`;
- document.getElementById('mPet').innerHTML=Object.keys(PETS).filter(k=>k!=='owl'||owlTamed).map(k=>chip('pet',k,PETS[k],`<span>${PEMO[k]}</span>`)).join('');
+ document.getElementById('mPet').innerHTML=Object.keys(PETS).filter(k=>friends[k]).map(k=>chip('pet',k,PETS[k],`<span>${PEMO[k]}</span>`)).join('');
  document.getElementById('mOutfit').innerHTML=Object.keys(OUTFITS).map(k=>chip('outfit',k,OUTFITS[k],`<i style="background:${OUTFITS[k].dot}"></i>`)).join('');
  document.getElementById('mBroom').innerHTML=Object.keys(BROOMS).map(k=>chip('broom',k,BROOMS[k],`<i style="background:${BROOMS[k].dot}"></i>`)).join('')}
 magic.addEventListener('click',ev=>{if(ev.target===magic){magic.hidden=true;return}const b=ev.target.closest('.mchip');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(look[g]===v){magic.hidden=true;return}
