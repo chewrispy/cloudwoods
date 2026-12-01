@@ -286,13 +286,20 @@ const BROOMS={
  flower:{name:'꽃 빗자루',dot:'#f2a0c0',c:{stick:'#7a5a3a',bris:'#f2a0c0'},trail:[255,190,215]},
  star:{name:'별 빗자루',dot:'#ffd76a',c:{stick:'#e8b84a',bris:'#fff0b0'},trail:[255,226,120]}};
 const look=Object.assign({pet:'cat',outfit:'classic',broom:'wood'},(()=>{try{return JSON.parse(localStorage.getItem('hush-look')||'{}')}catch(e){return{}}})());
-if(!PETS[look.pet])look.pet='cat';if(!OUTFITS[look.outfit])look.outfit='classic';if(!BROOMS[look.broom])look.broom='wood';
+let owlTamed=false;try{owlTamed=localStorage.getItem('hush-owl')==='1'}catch(e){}
+if(!PETS[look.pet]||(look.pet==='owl'&&!owlTamed))look.pet='cat';if(!OUTFITS[look.outfit])look.outfit='classic';if(!BROOMS[look.broom])look.broom='wood';
 const mixHex=(h,k)=>rgba(mix(hex(h),[0,0,0],k));
 function petEars(PT,x,y){const f=PT.fur;
  if(PT.ears==='cat'){polyPath([[x-5.5,y-2],[x-4.5,y-10],[x-1,y-4]]);paint(f);polyPath([[x+5.5,y-2],[x+4.5,y-10],[x+1,y-4]]);paint(f)}
  else if(PT.ears==='fox'){polyPath([[x-5.8,y-2],[x-5.5,y-12.5],[x-.6,y-4.5]]);paint(f);polyPath([[x+5.8,y-2],[x+5.5,y-12.5],[x+.6,y-4.5]]);paint(f);
   ctx.fillStyle='#3a2014';for(const m of[-1,1]){ctx.beginPath();ctx.moveTo(x+m*5.6,y-12.5);ctx.lineTo(x+m*4.6,y-9.5);ctx.lineTo(x+m*6,y-9.8);ctx.fill()}}
  else if(PT.ears==='rabbit'){for(const m of[-1,1]){ellPath(x+m*2.4,y-10,1.9,6.5,m*.15,44+m);paint(f);ctx.fillStyle=PT.inner;ctx.beginPath();ctx.ellipse(x+m*2.4,y-10,.8,4.6,m*.15,0,7);ctx.fill()}}}
+let taming=null;
+function drawTaming(){if(!taming)return;const p=clamp((T-taming.t0)/1.6,0,1),e=p*p*(3-2*p),[px,py]=petPos(),x=taming.x0+(px-taming.x0)*e,y=taming.y0+(py-taming.y0)*e-Math.sin(p*Math.PI)*70;
+ if(Math.random()<.5)parts.push({x,y,vx:(Math.random()-.5)*20,vy:(Math.random()-.5)*20,life:1,dec:1.5,c:[255,190,215],r:1.5+Math.random()*1.5});
+ ctx.save();ctx.translate(x,y);ctx.scale(ws*1.1,ws*1.1);owlBody(PETS.owl,false,Math.sin(T*26));ctx.restore();
+ if(p>=1){taming=null;owlTamed=true;look.pet='owl';try{localStorage.setItem('hush-owl','1');localStorage.setItem('hush-look',JSON.stringify(look))}catch(err){}
+  burst(px,py,30,[[255,170,200],WHITE,[255,236,170]]);labels.push({t:'♡',x:px,y:py-24*ws,life:1.5});catHappy=1.8;hoot();chime('star')}}
 function owlBody(PT,blink,flap){const f=PT.fur;
  if(flap!=null){for(const m of[-1,1]){ctx.save();ctx.translate(m*5,-2);ctx.rotate(m*(-.6+flap*.9));ellPath(m*5,0,7,3,0,60+m);paint(f);ctx.restore()}}
  else for(const m of[-1,1]){ellPath(m*6,1,2.6,5.5,m*.25,62+m);paint(mixHex(f,.18))}
@@ -380,7 +387,8 @@ function drawEnt(e){const d=mode==='doodle';
   for(const sx of[-1,1]){const cx=x+sx*s*.3,cy=y-s*1.05;
    if(e.happy>0){ctx.strokeStyle=d?INK:'#2a2244';ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(cx,cy+2,s*.16,Math.PI*1.15,Math.PI*1.85);ctx.stroke()}
    else{circPath(cx,cy,s*.24,e.id+5+sx);paint('#fffbea',1.6);if((T+e.id)%5>.12){ctx.fillStyle='#2a2244';ctx.beginPath();ctx.arc(cx+1,cy,s*.1,0,7);ctx.fill()}}}
-  polyPath([[x-s*.08,y-s*.9],[x+s*.08,y-s*.9],[x,y-s*.72]]);ctx.fillStyle='#f0b45a';ctx.fill();return}
+  polyPath([[x-s*.08,y-s*.9],[x+s*.08,y-s*.9],[x,y-s*.72]]);ctx.fillStyle='#f0b45a';ctx.fill();
+  if(!owlTamed&&e.love){ctx.font='13px "Gowun Batang"';ctx.textAlign='center';for(let i=0;i<3;i++){ctx.fillStyle=i<e.love?'#ff8fb1':'rgba(255,255,255,.45)';ctx.fillText(i<e.love?'♥':'♡',x+(i-1)*12,y-s*2.1)}}return}
  if(e.k==='fly'){const x=e.x,y=e.yy,pu=.55+.45*Math.sin(T*3+e.ph);
   if(d){circPath(x,y,4,e.id);paint('#e8ff7a',1.6);ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-9,y-3);ctx.lineTo(x-14,y-5);ctx.moveTo(x-9,y+3);ctx.lineTo(x-14,y+5);ctx.stroke()}
   else{glow(x,y,22,[214,255,140],.55*pu);ctx.fillStyle=rgba([250,255,210],.9);ctx.beginPath();ctx.arc(x,y,2.4,0,7);ctx.fill()}
@@ -488,6 +496,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  ents.sort((a,b)=>a.z-b.z);
  for(const e of ents)if(e.z<.82)drawEnt(e);
  drawWitch();
+ drawTaming();
  for(const e of ents)if(e.z>=.82)drawEnt(e);
  drawFxFront(dt);
  drawWriting();
@@ -528,7 +537,7 @@ function handleTap(x,y){
  if(NAMES[e.k]){ents.splice(ents.indexOf(e),1);burst(e.x,e.yy,16,[JAR[e.k],WHITE]);labels.push({t:NAMES[e.k],x:e.x,y:e.yy-18,life:1.4});
   const r=document.getElementById('j-'+e.k).getBoundingClientRect();flights.push({k:e.k,x0:e.x,y0:e.yy,tx:r.left+r.width/2,ty:r.top+r.height/2,p:0,c:JAR[e.k],ph:phase(dispH)});chime(e.k)}
  else if(e.k==='fly'){for(const f of ents)if(f.k==='fly'&&Math.hypot(f.x-e.x,f.yy-e.yy)<130)f.talk=2.4;burst(e.x,e.yy,8,[[214,255,140]]);chime('fly')}
- else if(e.k==='owl'){e.happy=1.6;labels.push({t:'♪',x:e.x+e.size,y:e.yy-e.size*1.6,life:1.4});hoot()}
+ else if(e.k==='owl'){e.happy=1.6;hoot();if(!owlTamed&&!taming){e.love=(e.love||0)+1;burst(e.x,e.yy-e.size,6,[[255,170,200],WHITE]);if(e.love>=3){ents.splice(ents.indexOf(e),1);taming={t0:T,x0:e.x,y0:e.yy-e.size*.8}}}else labels.push({t:'♪',x:e.x+e.size,y:e.yy-e.size*1.6,life:1.4})}
  else if(e.k==='animal'){if(e.hop<=0)e.hop=1;chime('animal');labels.push({t:'♡',x:e.x,y:e.yy-e.size,life:1.3});burst(e.x,e.yy-e.size*.5,8,[WHITE,[255,200,220]])}}
 function seg2(id,attr,fn){const g=document.getElementById(id);g.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
  for(const x of g.children)x.setAttribute('aria-pressed',x===b?'true':'false');fn(b.dataset[attr])})}
@@ -666,7 +675,7 @@ function renderPotions(){document.getElementById('potions').innerHTML=Object.key
 const magic=document.getElementById('magic'),PEMO={cat:'🐈‍⬛',rabbit:'🐇',fox:'🦊',frog:'🐸',owl:'🦉'};
 function petPos(){const c=Math.cos(wrot),s=Math.sin(wrot),lx=-30*ws,ly=-4*ws;return[wx+lx*c-ly*s,wy+lx*s+ly*c]}
 function renderMagic(){const chip=(g,k,o,icon)=>`<button class="mchip" data-g="${g}" data-v="${k}" aria-pressed="${look[g]===k}">${icon}${o.name}</button>`;
- document.getElementById('mPet').innerHTML=Object.keys(PETS).map(k=>chip('pet',k,PETS[k],`<span>${PEMO[k]}</span>`)).join('');
+ document.getElementById('mPet').innerHTML=Object.keys(PETS).filter(k=>k!=='owl'||owlTamed).map(k=>chip('pet',k,PETS[k],`<span>${PEMO[k]}</span>`)).join('');
  document.getElementById('mOutfit').innerHTML=Object.keys(OUTFITS).map(k=>chip('outfit',k,OUTFITS[k],`<i style="background:${OUTFITS[k].dot}"></i>`)).join('');
  document.getElementById('mBroom').innerHTML=Object.keys(BROOMS).map(k=>chip('broom',k,BROOMS[k],`<i style="background:${BROOMS[k].dot}"></i>`)).join('')}
 magic.addEventListener('click',ev=>{if(ev.target===magic){magic.hidden=true;return}const b=ev.target.closest('.mchip');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(look[g]===v){magic.hidden=true;return}
