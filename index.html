@@ -715,7 +715,8 @@ const loadJ=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k
 const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const potions=loadJ('hush-potions',{}),found=loadJ('hush-recipes',{});
 let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,witchZone=null,seaY=0;const meteors=[],bubbles=[];
-function drunkDesc(){if(fall)return 1;if(!fx||fx.type!=='drunk')return 0;const a=clamp((T-fx.t0)/7,0,1),b=clamp((fx.until-T)/4,0,1);return Math.min(a*a*(3-2*a),b)}
+let lvFrom=0,lvTo=0,lvT0=0,lvDur=7;
+function drunkDesc(){if(fall)return 1;if(!fx||fx.type!=='drunk')return 0;const k=clamp((T-lvT0)/lvDur,0,1),e=k*k*(3-2*k),b=clamp((fx.until-T)/4,0,1);return Math.min(lvFrom+(lvTo-lvFrom)*e,b)}
 function fxK(){if(!fx)return 0;const a=clamp((T-fx.t0)/2.5,0,1),b=clamp((fx.until-T)/3,0,1);if(T>fx.until){fx=null;return 0}return Math.min(a,b)}
 function gurgle(){const o=document.createElement('div');o.id='dive';o.setAttribute('role','dialog');o.setAttribute('aria-label','물결의 숲으로');
  o.style.cssText='position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#e8f2ff;font-family:"Gowun Batang",serif;background:linear-gradient(#16365f,#071530);opacity:0;transition:opacity 2.2s';
@@ -725,7 +726,7 @@ function gurgle(){const o=document.createElement('div');o.id='dive';o.setAttribu
  document.body.appendChild(o);requestAnimationFrame(()=>o.style.opacity=1);
  if(AC&&soundOn){const t=AC.currentTime;for(let i=0;i<7;i++){const st=t+i*.16+Math.random()*.05,os=AC.createOscillator(),g=AC.createGain(),f=180+Math.random()*120;os.frequency.setValueAtTime(f,st);os.frequency.exponentialRampToValueAtTime(f*2.2,st+.09);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.09,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+.12);os.connect(g);g.connect(master);os.start(st);os.stop(st+.14)}}
  const back=document.getElementById('diveBack');back.focus();back.addEventListener('click',()=>{fall=null;cups=0;fx=null;o.style.opacity=0;setTimeout(()=>o.remove(),1200)})}
-function startFx(type){const was=fx&&fx.type==='drunk'&&T<fx.until;if(type==='drunk'){cups=was?Math.min(3,cups+1):1;setTimeout(()=>labels.push({t:'🍶'.repeat(cups),x:wx,y:wy-70*ws,life:2.2,s:18}),300)}else cups=0;fx={type,t0:was&&type==='drunk'?fx.t0:T,until:T+(POTIONS[type].dur||45)};hicT=T+3;burst(wx,wy-30,24,[hex(POTIONS[type].col),WHITE]);chime('star');
+function startFx(type){const was=fx&&fx.type==='drunk'&&T<fx.until;if(type==='drunk'){const cur=was?drunkDesc():0;cups=was?Math.min(3,cups+1):1;lvFrom=cur;lvTo=[0,.74,.89,1][cups];lvT0=T;lvDur=was?5:7;setTimeout(()=>labels.push({t:'🍶'.repeat(cups),x:wx,y:wy-70*ws,life:2.2,s:18}),300)}else cups=0;fx={type,t0:was&&type==='drunk'?fx.t0:T,until:T+(POTIONS[type].dur||45)};hicT=T+3;burst(wx,wy-30,24,[hex(POTIONS[type].col),WHITE]);chime('star');
  if(type==='rainbow'){rb.on=true;rb.forced=true;rb.x=W*.5;rb.t0=T;rb.until=T+45}
  if(type==='firefly')for(let i=0;i<6;i++)addFlies(W*(.1+i*.17));}
 function drawFxSky(dt){if(!fx)return;const k=fxk;
