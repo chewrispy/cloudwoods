@@ -471,6 +471,33 @@ function drawFlocks(dt){const sp=reduce?.45:1;for(let i=flocks.length-1;i>=0;i--
  for(const b of f.birds){const wob=f.bat?Math.sin(T*4+b.ph)*7+Math.sin(T*9+b.ph*2)*3:Math.sin(T*1.8+b.ph)*5;
   const x=f.x+b.dx+b.sx*sc*120,y=f.y+b.dy+wob+b.sy*sc*140;b.cx=x;b.cy=y;if(x>-30&&y>-30)alive=true;drawBird(x,y,f.bat,b.ph)}
  if(!alive||f.x<-400)flocks.splice(i,1)}}
+/* ---------- town silhouette (decor only, sits at the very bottom) ---------- */
+const TOWN={key:'',layers:[]};
+function buildTown(){const s=Math.max(U,.75),hm=clamp(H*.095,46,104),key=W+'x'+H;if(TOWN.key===key)return;TOWN.key=key;TOWN.layers=[];
+ [[0,.78,5],[1,1,9]].forEach(([li,hk,spd])=>{const TW=Math.max(1600,W*1.3),P=new Path2D(),wins=[],HM=hm*hk;let x=0,n=0;
+  const r=k=>hash(li*991+n*17.13+k);
+  while(x<TW-40){n++;const t=r(1),gap=(2+r(2)*8)*s;
+   if(t<.3){const w=(32+r(3)*18)*s,h=HM*(.26+r(4)*.12),rf=HM*(.14+r(5)*.06);P.rect(x,-h,w,h);P.moveTo(x-3*s,-h);P.lineTo(x+w/2,-h-rf);P.lineTo(x+w+3*s,-h);P.closePath();
+     if(r(6)<.5)P.rect(x+w*.7,-h-rf*.9,5*s,rf*.6);wins.push({x:x+w*.3,y:-h*.62,w:5*s,h:5*s,p:r(7)});x+=w+gap}
+   else if(t<.55){const w=(60+r(3)*44)*s,h=HM*(.46+r(4)*.24);P.rect(x,-h,w,h);
+     const cols=Math.max(2,Math.floor(w/(13*s))),rows=Math.max(2,Math.floor(h/(12*s)));for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const q=hash(li*7+n*31+i*13.7+j*3.1);if(q<.42)wins.push({x:x+(i+.35)*w/cols,y:-h+(j+.4)*h/rows,w:4*s,h:4*s,p:q*7})}x+=w+gap}
+   else if(t<.7){const w=(28+r(3)*18)*s,h=HM*(.78+r(4)*.22);P.rect(x,-h,w,h);P.rect(x+w*.46,-h-HM*.16,1.6*s,HM*.16);
+     const cols=Math.max(2,Math.floor(w/(10*s))),rows=Math.floor(h/(10*s));for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const q=hash(li*5+n*29+i*11.3+j*2.7);if(q<.35)wins.push({x:x+(i+.3)*w/cols,y:-h+(j+.4)*h/rows,w:3*s,h:3.5*s,p:q*9})}x+=w+gap}
+   else if(t<.79){const bw=(44+r(3)*12)*s,bh=HM*.32,rf=HM*.16,sw=13*s,sh=HM*(.62+r(4)*.16),sp=HM*.3,cx=x+sw/2;
+     P.rect(x,-sh,sw,sh);P.moveTo(x-1*s,-sh);P.lineTo(cx,-sh-sp);P.lineTo(x+sw+1*s,-sh);P.closePath();
+     P.rect(cx-.8*s,-sh-sp-9*s,1.6*s,9*s);P.rect(cx-3.5*s,-sh-sp-6.5*s,7*s,1.6*s);
+     P.rect(x+sw,-bh,bw,bh);P.moveTo(x+sw,-bh);P.lineTo(x+sw+bw/2,-bh-rf);P.lineTo(x+sw+bw,-bh);P.closePath();
+     wins.push({x:cx-2*s,y:-sh*.55,w:4*s,h:7*s,p:r(6),warm:1});wins.push({x:x+sw+bw*.45,y:-bh*.6,w:5*s,h:8*s,p:r(7),warm:1});x+=sw+bw+gap}
+   else{const rr=HM*(.11+r(3)*.07);P.moveTo(x+rr,-rr*.4);P.arc(x+rr,-rr*1.15,rr,0,Math.PI*2);P.rect(x+rr-1.2*s,-rr*.5,2.4*s,rr*.5);x+=rr*2+gap}}
+  TOWN.layers.push({P,wins,TW,spd,li})})}
+function drawTown(dt){buildTown();const sp=reduce?.45:1,base=mix(sky[2],[38,44,80],.5),near=mix(base,[8,9,26],night),far=mix(near,sky[2],.42+.1*(1-night));
+ for(const L of TOWN.layers){const off=((T*L.spd*U*sp)%L.TW+L.TW)%L.TW,col=L.li?near:far;
+  for(let k=0;-off+k*L.TW<W;k++){const x0=-off+k*L.TW;ctx.save();ctx.translate(x0,H+1);ctx.fillStyle=rgba(col);ctx.fill(L.P);
+   if(night>.15)for(const w of L.wins){const gx=x0+w.x;if(gx<-10||gx>W+10)continue;const on=Math.sin(T*.05+w.p*40)>-.55;if(!on)continue;
+    ctx.fillStyle=rgba(w.warm?[255,196,120]:[255,222,150],night*(L.li?.85:.5)*(.75+.25*Math.sin(T*.7+w.p*9)));ctx.fillRect(w.x,w.y,w.w,w.h)}
+   ctx.restore()}
+  if(!L.li){const g=ctx.createLinearGradient(0,H*.86,0,H);g.addColorStop(0,rgba(sky[2],0));g.addColorStop(1,rgba(sky[2],.18));ctx.fillStyle=g;ctx.fillRect(0,H*.86,W,H*.14)}}}
+
 function drawRainbow(){if(rb.a<=.01)return;const cx=rb.x-(T-rb.t0)*4*U,cy=H*1.04,R=Math.max(W,H)*.6,bw=Math.max(5,R*.02);
  const cols=['#ff6b6b','#ffa94d','#ffe066','#8ce99a','#74c0fc','#748ffc','#b197fc'];ctx.save();ctx.globalAlpha=rb.a*.26;ctx.lineWidth=bw*1.25;
  cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.beginPath();ctx.arc(cx,cy,R-i*bw,Math.PI,Math.PI*2);ctx.stroke()});ctx.restore()}
@@ -523,7 +550,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(Math.random()<(mode==='doodle'?.25:.7)){const c=Math.cos(wrot),s=Math.sin(wrot),lx=-95*ws,ly=12*ws;parts.push({x:wx+lx*c-ly*s,y:wy+lx*s+ly*c,vx:-30-Math.random()*30,vy:(Math.random()-.5)*16,life:1,dec:.8+Math.random()*.6,c:BROOMS[look.broom].trail||mix(GLOWC,WHITE,.5),r:1+Math.random()*1.8})}
  // draw
  if(dk>0){ctx.translate(W/2,H/2);ctx.rotate(Math.sin(T*.7)*.03*dk);ctx.scale(1+.02*dk,1+.02*dk);ctx.translate(-W/2,-H/2)}
- drawSky();drawFxSky(dt);drawRainbow();
+ drawSky();drawFxSky(dt);drawRainbow();drawTown(dt);
  ents.sort((a,b)=>a.z-b.z);
  for(const e of ents)if(e.z<.82)drawEnt(e);
  drawWitch();
