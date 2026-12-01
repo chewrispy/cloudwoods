@@ -261,8 +261,7 @@ function drawLeg(hx,hy,kx,ky,ax,ay,far,P){const sock=far?mixHex(P.sock||'#3a2b62
  paint(far?'#140f24':P.hat);
  if(!far){ctx.fillStyle='#e9c46a';ctx.fillRect(x+1,y-1.6,2.6,2.2)}ctx.restore()}
 function drawCape(col,lining){const n=12,top=[],bot=[],inner=[];
- const cb=cast?Math.sin(clamp((T-cast.t0)/CAST,0,1)*Math.PI):0,amp=1+cb*1.4,fq=6.5+cb*6;
- for(let i=0;i<=n;i++){const s=i/n,wv=Math.sin(T*fq-s*5.5)*8*s*amp,wv2=Math.sin(T*fq-s*5.5-.9)*9*s*amp-cb*6*s;
+ for(let i=0;i<=n;i++){const s=i/n,wv=Math.sin(T*6.5-s*5.5)*8*s,wv2=Math.sin(T*6.5-s*5.5-.9)*9*s;
   top.push([-2-72*s,-31+2*s+wv]);bot.push([-5-58*s,-24+24*Math.sin(s*Math.PI/2)+wv2])}
  const te=top[n],be=bot[n],fl=Math.sin(T*9)*3,tail=[[te[0]+4+fl,te[1]+(be[1]-te[1])*.33],[te[0]-3-fl,te[1]+(be[1]-te[1])*.66]];
  // lining peeks out along the trailing edge
