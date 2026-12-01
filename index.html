@@ -232,7 +232,18 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  smoothPath(J([[-5,-31],[7,-31],[17,3],[2,9],[-22,8]],4));paint(P.dress);
  drawLeg(6,5,18,10,15,22,false,P);
  smoothPath(J([[-4,-46],[-15,-34+w1*.5],[-12,-25],[-2,-30],[2,-38]],7));paint(P.hat);
- if(cast){const p=clamp((T-cast.t0)/CAST,0,1),a0=.91,ss=t=>t*t*(3-2*t),a=p<.35?a0+(-1.35-a0)*ss(p/.35):p<.62?-1.35+(.15+1.35)*ss((p-.35)/.27):.15+(a0-.15)*ss((p-.62)/.38);
+ if(cast&&cast.kind==='potion'){const p=clamp((T-cast.t0)/CAST,0,1),ss=t=>t*t*(3-2*t),a0=.91,col=cast.col;
+  let a,L=30,tilt;if(cast.drink){const k=p<.3?ss(p/.3):p<.75?1:1-ss((p-.75)/.25);a=a0+(-.95-a0)*k;L=30-17*k;tilt=-.4-k*1.9}
+  else{const k=p<.3?ss(p/.3):p<.72?1:1-ss((p-.72)/.28);a=a0+(-1.25-a0)*k;tilt=k*(p>.3&&p<.72?.35+Math.sin(T*28)*.25:.3)}
+  const hx=1+Math.cos(a)*L,hy=-25+Math.sin(a)*L;
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(tilt);ctx.fillStyle=col;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(-3.6,-2);ctx.lineTo(3.6,-2);ctx.lineTo(4.2,7);ctx.quadraticCurveTo(0,10,-4.2,7);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(-1.6,-6,3.2,4);ctx.fillStyle='#a87a4a';if(p<.3)ctx.fillRect(-1.9,-8.5,3.8,3);ctx.restore();
+  seg(1,-25,hx,hy,P.dress,4,8);circPath(hx,hy,2.8,9);paint(P.face,1.6);
+  const c=Math.cos(wrot),sn=Math.sin(wrot),tx=hx+Math.sin(tilt)*8,ty=hy-Math.cos(tilt)*8,WX=wx+ws*(tx*c-ty*sn),WY=wy+ws*(tx*sn+ty*c);cast.tip=[WX,WY];
+  if(!cast.drink&&p>.3&&p<.72)for(let i=0;i<3;i++)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*90,vy:-140-Math.random()*120,life:1,dec:.8+Math.random()*.4,c:hex(col),r:1.6+Math.random()*2.2,g:120});
+  if(cast.drink&&p>.35&&p<.7&&Math.random()<.3)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*20,vy:-20,life:1,dec:1.6,c:hex(col),r:1.2})}
+ else if(cast){const p=clamp((T-cast.t0)/CAST,0,1),a0=.91,ss=t=>t*t*(3-2*t),a=p<.35?a0+(-1.35-a0)*ss(p/.35):p<.62?-1.35+(.15+1.35)*ss((p-.35)/.27):.15+(a0-.15)*ss((p-.62)/.38);
   const hx=1+Math.cos(a)*30,hy=-25+Math.sin(a)*30,tx=hx+Math.cos(a-.35)*17,ty=hy+Math.sin(a-.35)*17;
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(tx,ty);ctx.stroke();
   starPath(tx,ty,3.6,5,88,T*3);ctx.fillStyle='#fff3b0';ctx.fill();
@@ -306,7 +317,10 @@ function petEars(PT,x,y){const f=PT.fur;
 let taming=null,moonLove=0,cast=null;const flashes=[];
 function drawFlashes(){for(let i=flashes.length-1;i>=0;i--){const f=flashes[i],q=(T-f.t0)/.5;if(q>=1){flashes.splice(i,1);continue}const r=(6+q*20)*Math.max(ws,1),a=1-q;
  glow(f.x,f.y,r*2.2,[255,240,190],a*.8);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(q*.8);ctx.fillStyle=`rgba(255,252,236,${a})`;ctx.beginPath();for(let k=0;k<8;k++){const ang=k*Math.PI/4,rr=k%2?r*.28:r;ctx.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr)}ctx.closePath();ctx.fill();ctx.restore()}}const CAST=1.15;
-function castMagic(apply){if(cast){cast.apply();cast=null}cast={t0:T,apply,done:false};swish()}
+function castMagic(apply,o={}){if(cast){if(!cast.done)cast.apply();cast=null}cast=Object.assign({t0:T,apply,done:false},o);if(o.kind==='potion'){if(o.drink)setTimeout(gulp,520);else setTimeout(splashSnd,450)}else swish()}
+function usePotion(k){castMagic(()=>startFx(k),{kind:'potion',col:POTIONS[k].col,drink:k==='drunk'})}
+function gulp(){if(!AC||!soundOn)return;const t=AC.currentTime;for(let i=0;i<2;i++){const st=t+i*.22,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(260,st);o.frequency.exponentialRampToValueAtTime(120,st+.1);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.16,st+.015);g.gain.exponentialRampToValueAtTime(.0001,st+.13);o.connect(g);g.connect(master);o.start(st);o.stop(st+.15)}}
+function splashSnd(){if(!AC||!soundOn)return;const t=AC.currentTime;for(let i=0;i<6;i++){const st=t+i*.05+Math.random()*.03,o=AC.createOscillator(),g=AC.createGain(),f=900+Math.random()*1400;o.frequency.setValueAtTime(f,st);o.frequency.exponentialRampToValueAtTime(f*1.6,st+.05);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.04,st+.005);g.gain.exponentialRampToValueAtTime(.0001,st+.08);o.connect(g);g.connect(master);o.start(st);o.stop(st+.1)}}
 function swish(){if(!AC||!soundOn)return;const t=AC.currentTime+.32,src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),n=AC.createBuffer(1,AC.sampleRate*.4,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  src.buffer=n;bp.type='bandpass';bp.Q.value=1.2;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.3);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+.35);src.connect(bp);bp.connect(g);g.connect(master);src.start(t)}
 function drawTaming(){if(!taming)return;const key=taming.key||'owl',dur=key==='rabbit'?2.2:1.6,p=clamp((T-taming.t0)/dur,0,1),e=p*p*(3-2*p),[px,py]=petPos();
@@ -519,7 +533,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  drawWriting();
  drawFlashes();
  drawFlocks(dt);
- for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.life-=p.dec*dt;if(p.life<=0){parts.splice(i,1);continue}
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy=p.vy*.97+(p.g||0)*dt;p.life-=p.dec*dt;if(p.life<=0){parts.splice(i,1);continue}
   if(mode==='doodle'){ctx.strokeStyle=rgba(p.c,p.life);ctx.lineWidth=1.6;const k=p.r*1.6;ctx.beginPath();ctx.moveTo(p.x-k,p.y);ctx.lineTo(p.x+k,p.y);ctx.moveTo(p.x,p.y-k);ctx.lineTo(p.x,p.y+k);ctx.stroke()}
   else{ctx.fillStyle=rgba(p.c,p.life*.9);ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}}
  for(let i=flights.length-1;i>=0;i--){const f=flights[i];f.p+=dt*1.5;const q=Math.min(1,f.p),e=q*q*(3-2*q),x=f.x0+(f.tx-f.x0)*e,y=f.y0+(f.ty-f.y0)*e-Math.sin(q*Math.PI)*60;
@@ -688,12 +702,12 @@ document.getElementById('stir').addEventListener('click',()=>{if(sel.length<3)re
   const P2=POTIONS[made];document.getElementById('resT').textContent=P2.name;document.getElementById('resD').textContent=P2.desc;
   const f=document.getElementById('resFill');f.style.background=`linear-gradient(#fff,${P2.col})`;f.style.boxShadow=`0 0 24px ${P2.col}`;
   document.getElementById('useNow').textContent=made==='drunk'?'한 잔 마시기':'하늘에 뿌리기';brew.hidden=true;result.hidden=false;chime('star');document.getElementById('useNow').focus()},1500)});
-document.getElementById('useNow').addEventListener('click',()=>{result.hidden=true;shelf.hidden=true;if(made)startFx(made);made=null});
+document.getElementById('useNow').addEventListener('click',()=>{result.hidden=true;shelf.hidden=true;if(made)usePotion(made);made=null});
 document.getElementById('keep').addEventListener('click',()=>{if(made){potions[made]=(potions[made]||0)+1;saveJ('hush-potions',potions)}made=null;result.hidden=true;renderShelf();shelf.hidden=false});
 document.getElementById('brewOpen').addEventListener('click',()=>{sel=[];renderBrew();shelf.hidden=true;brew.hidden=false;document.getElementById('brewClose').focus()});
 document.getElementById('brewClose').addEventListener('click',()=>{brew.hidden=true;renderShelf();shelf.hidden=false});
 brew.addEventListener('click',ev=>{if(ev.target===brew){brew.hidden=true;renderShelf();shelf.hidden=false}});
-document.getElementById('potions').addEventListener('click',ev=>{const b=ev.target.closest('.pchip');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);shelf.hidden=true;startFx(k)});
+document.getElementById('potions').addEventListener('click',ev=>{const b=ev.target.closest('.pchip');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);shelf.hidden=true;usePotion(k)});
 function renderPotions(){document.getElementById('potions').innerHTML=Object.keys(POTIONS).filter(k=>potions[k]>0).map(k=>`<button class="pchip" data-k="${k}" style="color:${POTIONS[k].col}"><i style="background:${POTIONS[k].col}"></i><span style="color:var(--ink)">${POTIONS[k].name} ${Number(potions[k])} · 쓰기</span></button>`).join('')}
 
 /* ---------- magic ---------- */
