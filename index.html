@@ -129,7 +129,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
  <h3>함께 타는 친구</h3><div class="mrow" id="mPet"></div>
  <h3>옷</h3><div class="mrow" id="mOutfit"></div>
  <h3>빗자루</h3><div class="mrow" id="mBroom"></div>
- <p class="tip">✦ 하늘에 글씨 쓰기 · 하늘을 꾹 누르거나 손가락으로 쓱 그으면 별가루로 써져.</p>
  <button class="close ghost" id="magicClose">닫기</button>
 </div></div>
 <div class="brew" id="result" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="resT">
@@ -590,7 +589,6 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  drawTaming();
  for(const e of ents)if(e.z>=.82)drawEnt(e);
  drawFxFront(dt);
- drawWriting();
  drawFlashes();
  drawFlocks(dt);
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy=p.vy*.97+(p.g||0)*dt;p.life-=p.dec*dt;if(p.life<=0){parts.splice(i,1);continue}
@@ -606,16 +604,9 @@ ctx.setTransform(DPR,0,0,DPR,0,0);requestAnimationFrame(frame);
 
 /* ---------- input ---------- */
 const hitR=e=>e.k==='animal'?e.size*1.8:e.k==='owl'?e.size*1.6:e.k==='fly'?40:Math.max(32,11*U*2.6);
-const strokes=[];let press=null,drawing=null,lastTw=0;
-function drawWriting(){ctx.lineCap=ctx.lineJoin='round';for(let i=strokes.length-1;i>=0;i--){const st=strokes[i],pts=st.pts;let alive=st===drawing;
-  for(let j=1;j<pts.length;j++){const a=clamp(1-(T-pts[j].t-2)/6,0,1);if(a<=0)continue;alive=true;ctx.strokeStyle=rgba([255,226,150],a*.22);ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(pts[j-1].x,pts[j-1].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();
-   ctx.strokeStyle=rgba([255,250,232],a*.95);ctx.lineWidth=2.4;ctx.stroke()}
-  if(!alive)strokes.splice(i,1)}}
-function addPt(x,y){const st=drawing,l=st.pts[st.pts.length-1];if(l&&Math.hypot(x-l.x,y-l.y)<3)return;st.pts.push({x,y,t:T});if(Math.random()<.5)parts.push({x,y,vx:(Math.random()-.5)*30,vy:-10-Math.random()*25,life:1,dec:1.4,c:[255,236,170],r:1+Math.random()*1.6});
- if(T-lastTw>.13){lastTw=T;twinkle()}}
-cv.addEventListener('pointerdown',ev=>{press={x:ev.clientX,y:ev.clientY,tm:setTimeout(()=>{if(press&&!drawing){drawing={pts:[]};strokes.push(drawing);addPt(press.x,press.y);burst(press.x,press.y,8,[[255,236,170],WHITE])}},320)};try{cv.setPointerCapture(ev.pointerId)}catch(e){}});
-cv.addEventListener('pointermove',ev=>{if(!press)return;const x=ev.clientX,y=ev.clientY;if(!drawing&&Math.hypot(x-press.x,y-press.y)>12){clearTimeout(press.tm);drawing={pts:[]};strokes.push(drawing);addPt(press.x,press.y)}if(drawing)addPt(x,y)});
-const endPress=ev=>{if(!press)return;clearTimeout(press.tm);const wasDraw=!!drawing;drawing=null;const p0=press;press=null;if(!wasDraw&&ev.type==='pointerup')handleTap(p0.x,p0.y)};
+let press=null;
+cv.addEventListener('pointerdown',ev=>{press={x:ev.clientX,y:ev.clientY}});
+const endPress=ev=>{if(!press)return;const p0=press;press=null;if(ev.type==='pointerup'&&Math.hypot(ev.clientX-p0.x,ev.clientY-p0.y)<24)handleTap(p0.x,p0.y)};
 cv.addEventListener('pointerup',endPress);cv.addEventListener('pointercancel',endPress);
 function handleTap(x,y){
  if(!firstTap){firstTap=true;setTimeout(()=>document.getElementById('hint').style.opacity=0,2500)}
@@ -715,7 +706,7 @@ const POTIONS={
  firefly:{name:'반딧불 물약',col:'#d6ff8c',desc:'반딧불이가 우르르 날아와.',r:'★ ◐ ☀ 하나씩'},
  candy:{name:'솜사탕 물약',col:'#ffb8d9',desc:'구름이 분홍 솜사탕처럼 물들어.',r:'☀ ◐ 섞어서'},
  bubble:{name:'몽글 물약',col:'#c8e6ff',desc:'비눗방울이 몽글몽글 떠올라.',r:'그 밖의 조합'},
- drunk:{name:'달빛 막걸리',col:'#f2ecdc',desc:'하루 끝에 한 잔… 한동안 알딸딸하게 흔들흔들 날아가.',r:'☀ → ◐ → ★ 순서대로',secret:1,dur:150}};
+ drunk:{name:'달빛 막걸리',col:'#f2ecdc',desc:'하루 끝에 한 잔… 한동안 알딸딸하게 흔들흔들 날아가.',r:'☀ → ◐ → ★ 순서대로',secret:1,dur:30}};
 const ICON={star:'★',glow:'◐',sun:'☀'},ICOL={star:'#ffd76a',glow:'#ff9f8a',sun:'#fff3a8'};
 function recipe(a){if(a.join()==='sun,glow,star')return'drunk';const c={star:0,glow:0,sun:0};a.forEach(k=>c[k]++);
  if(c.star===3)return'meteor';if(c.sun===3)return'rainbow';if(c.glow===3)return'sunset';if(c.star&&c.glow&&c.sun)return'firefly';
