@@ -318,7 +318,7 @@ function drawLeg(hx,hy,kx,ky,ax,ay,far,P){const sock=far?mixHex(P.sock||'#3a2b62
  ctx.strokeStyle=sock;ctx.lineWidth=3.6;ctx.beginPath();ctx.moveTo(kx,ky);ctx.lineTo(ax,ay);ctx.stroke();
  ctx.strokeStyle=stripe;ctx.lineWidth=1;ctx.beginPath();for(const t of[.3,.55,.8]){const x=kx+(ax-kx)*t,y=ky+(ay-ky)*t;ctx.moveTo(x-1.9,y-.4);ctx.lineTo(x+1.9,y+.4)}ctx.stroke();
  // curly-toed witch shoe
- const x=0,y=0,c=Math.sin(T*2)*.6;ctx.save();ctx.translate(ax,ay);if(LEGHANG){const t=Math.sin(T*2)*.3;smoothPath([[-2.1,-1],[2.1,-1],[2.6,2.2],[4.4,5],[6.2,5.6+t],[7,4.6+t],[7.3,6.6],[5.6,8.4],[2,8.6],[-.8,7.4],[-2.9,5.6],[-3,3.6],[-2.3,1.2]]);paint(far?'#140f24':P.hat);
+ const x=0,y=0,c=Math.sin(T*2)*.6;ctx.save();ctx.translate(ax,ay);if(LEGHANG){const t=Math.sin(T*2)*.3;smoothPath([[-2.1,-1],[2.1,-1],[2.9,2.2],[5.8,5.1],[9.2,5.7+t],[10.2,4.4+t],[10.6,6.7],[8.2,8.7],[2.6,8.9],[-.8,7.5],[-2.9,5.6],[-3,3.6],[-2.3,1.2]]);paint(far?'#140f24':P.hat);
   ctx.fillStyle=far?'#0c0918':mixHex(P.hat,.35);ctx.beginPath();ctx.ellipse(-1.8,6.6,1.5,1.9,.3,0,7);ctx.fill();if(!far){ctx.fillStyle='#e9c46a';ctx.fillRect(1,1.2,1.7,1.4)}ctx.restore();return}ctx.scale(.62,.62);
  smoothPath([[x-4,y-2],[x+2,y-1.5],[x+8,y-.5],[x+12,y-3],[x+14.5,y-7+c],[x+16.5,y-6.5+c],[x+15,y-1.5],[x+10,y+3],[x-1,y+3.2],[x-4.5,y+1.5]]);
  paint(far?'#140f24':P.hat);
