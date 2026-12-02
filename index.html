@@ -251,9 +251,9 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
   {const PT=PETS[morph.key];if(['cat','fox','rabbit','squirrel'].includes(PT.ears)){ctx.save();ctx.translate(6,mty);ctx.scale(ms,ms);ctx.translate(-3,0);frontEar(PT,6.5,-8);ctx.restore()}}
   if(UM)ctx.restore();
   if(cast)cast.tip=[wx,wy-40*ws];if(ride)rideFront(ride.key,true);if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}ctx.restore();return}
- drawLeg(2,5,13,10,9,21,true,P);
+ const noLeg=ride&&(ride.key==='cup'||ride.key==='boat');if(!noLeg)drawLeg(2,5,13,10,9,21,true,P);
  smoothPath(J([[-5,-31],[7,-31],[17,3],[2,9],[-22,8]],4));paint(P.dress);
- drawLeg(6,5,18,10,15,22,false,P);
+ if(!noLeg)drawLeg(6,5,18,10,15,22,false,P);
  smoothPath(J([[-4,-46],[-15,-34+w1*.5],[-12,-25],[-2,-30],[2,-38]],7));paint(P.hat);
  if(cast&&cast.kind!=='potion'){const p=clamp((T-cast.t0)/cast.dur,0,1),a0=.91,ss=t=>t*t*(3-2*t),a=p<.35?a0+(-1.35-a0)*ss(p/.35):p<.62?-1.35+(.15+1.35)*ss((p-.35)/.27):.15+(a0-.15)*ss((p-.62)/.38);
   const hx=1+Math.cos(a)*30,hy=-25+Math.sin(a)*30,tx=hx+Math.cos(a-.35)*17,ty=hy+Math.sin(a-.35)*17;
@@ -447,7 +447,7 @@ function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.
  ctx.fillStyle=fur;ctx.beginPath();ctx.arc(3,8.5,2,0,7);ctx.arc(7,8,2,0,7);ctx.fill();
  ctx.restore()}
 let catHappy=0,catA=-1,meowed=false,DOT=false;
-const RDX={boat:14,cup:7},PDX={boat:-9,cup:6},GRIP0=[-32,9.5],RGRIP={cloud:[-46,17],cup:[-44,0],moon:[-15,10],boat:[-72,-4],umbrella:[-23,-87]};let GRIP=GRIP0;
+const RDX={boat:14,cup:7},PDX={boat:-9,cup:11},GRIP0=[-32,9.5],RGRIP={cloud:[-46,17],cup:[-44,0],moon:[-15,10],boat:[-72,-4],umbrella:[-23,-87]};let GRIP=GRIP0;
 const C0=1.4,CD=1.8,OVER=C0+CD*.6,CEND=C0+CD;
 const climbK=()=>clamp((catA-C0)/CD,0,1);
 function stair(p){const n=3,i=Math.min(n-1,Math.floor(p*n)),f=p*n-i,e=f<.55?(1-Math.cos(f/.55*Math.PI))/2:1;return Math.min(1,(i+e)/n)}
