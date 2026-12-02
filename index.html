@@ -243,8 +243,8 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  seg(-62,12.5,60,-1,P.stick,4,3);}
  if((catA<.2||catA>=OVER)&&!(ride&&ride.key==='umbrella'))drawCat();
  if(morph&&T>morph.until){morph=null;const c=Math.cos(wrot),sn=Math.sin(wrot);poofAt(wx+ws*(6*c+20*sn),wy+ws*(6*sn-20*c));chime('star')}
- if(morph){ctx.save();ctx.translate(6,-15);ctx.scale(2.2,2.2);drawCat(morph.key,true);ctx.restore();
-  {const HX={owl:6,penguin:8}[morph.key]??13.7,HY={owl:-35,penguin:-35}[morph.key]??-40;ctx.save();ctx.translate(HX-2,HY+45);ctx.rotate(.12);polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);ellPath(2,-45,16,3.6,0,12);paint(P.hat);starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
+ if(morph){ctx.save();ctx.translate(6,-15);ctx.scale(2.2,2.2);DOT=true;drawCat(morph.key,true);DOT=false;ctx.restore();
+  {const HX={owl:6,penguin:8}[morph.key]??13.2,HY={owl:-41,penguin:-41}[morph.key]??-48;ctx.save();ctx.translate(HX-2,HY+45);ctx.rotate(.12);polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);ellPath(2,-45,20,3.6,0,12);paint(P.hat);starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
   if(cast)cast.tip=[wx,wy-40*ws];if(ride)rideFront(ride.key,true);if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}ctx.restore();return}
  drawLeg(2,5,13,10,9,21,true,P);
  smoothPath(J([[-5,-31],[7,-31],[17,3],[2,9],[-22,8]],4));paint(P.dress);
@@ -265,7 +265,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  {const cp=cast?clamp((T-cast.t0)/cast.dur,0,1):0,hop=cast?Math.abs(Math.sin(cp*Math.PI*3))*(1-cp)*5:0,tl=cast?Math.sin(cp*Math.PI*4)*.18*(1-cp):0;
  ctx.save();ctx.translate(2,-45-hop);ctx.rotate(tl);ctx.translate(-2,45);
  polyPath(J([[-9,-45],[13,-45],[2,-60],[-17-hop*1.2,-75+w1*.4-hop*.6]],11));paint(P.hat);
- ellPath(2,-45,16,3.6,0,12);paint(P.hat);
+ ellPath(2,-45,20,3.6,0,12);paint(P.hat);
  starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
  if(cast&&cast.kind==='potion'){const p=clamp((T-cast.t0)/cast.dur,0,1),ss=t=>t*t*(3-2*t),a0=.91,col=cast.col;
   let a,L=30,tilt;if(cast.drink){const k=p<.22?ss(p/.22):p<.74?1:1-ss((p-.74)/.26);a=a0+(-.62-a0)*k;L=30-16*k;tilt=-.3-k*(1.7+Math.sin(T*3)*.15)}
@@ -292,8 +292,8 @@ function rideFront(k,an){
   ctx.strokeStyle='#fdf6ee';ctx.lineWidth=4;ctx.beginPath();ctx.arc(37,8,7,-1.3,1.5);ctx.stroke();ctx.strokeStyle='#e88aa6';ctx.lineWidth=2.4;ctx.beginPath();ctx.ellipse(0,6,32.5,5,0,.12,Math.PI-.12);ctx.stroke();
   ctx.fillStyle='#e88aa6';for(const x of[-18,0,18]){ctx.beginPath();ctx.arc(x,14,1.8,0,7);ctx.fill()}ctx.fillStyle='#f4ead8';ctx.beginPath();ctx.ellipse(0,24,42,5,0,0,7);ctx.fill();ctx.fillStyle='#fdf6ee';ctx.beginPath();ctx.ellipse(0,23,40,4,0,0,7);ctx.fill();
   if(Math.random()<.04)parts.push({x:wx+ws*(20+Math.random()*10),y:wy-4*ws,vx:-8,vy:-18,life:.7,dec:.9,c:[255,255,255],r:1.6+Math.random()*1.6})}
- else if(k==='boat'){polyPath([[-50,4],[46,4],[32,22],[-36,22]]);paint('#fbf8f0');polyPath([[-50,4],[-36,22],[-24,4]]);paint('#ecebe4');polyPath([[46,4],[32,22],[22,4]]);paint('#ecebe4');
-  ctx.strokeStyle='rgba(150,150,170,.45)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-24,4);ctx.lineTo(-2,22);ctx.lineTo(22,4);ctx.stroke()}
+ else if(k==='boat'){polyPath([[-52,2],[48,2],[34,27],[-38,27]]);paint('#fbf8f0');polyPath([[-52,2],[-38,27],[-25,2]]);paint('#ecebe4');polyPath([[48,2],[34,27],[23,2]]);paint('#ecebe4');
+  ctx.strokeStyle='rgba(150,150,170,.45)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-25,2);ctx.lineTo(-1,27);ctx.lineTo(23,2);ctx.stroke()}
  else if(k==='umbrella'){const cx=12,cy=-88,R=36,sw2=Math.sin(T*1.3)*.05;ctx.save();ctx.translate(cx,-60);ctx.rotate(sw2);ctx.translate(-cx,60);
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,-58);ctx.arc(cx+4,-58,4,Math.PI,0,true);ctx.stroke();
   const sc=6,bw=2*R/sc;ctx.beginPath();ctx.arc(cx,cy,R,Math.PI,0);for(let i=0;i<sc;i++){const x1=cx+R-i*bw;ctx.quadraticCurveTo(x1-bw/2,cy-5,x1-bw,cy)}ctx.closePath();ctx.fillStyle='#e9708f';ctx.fill();ctx.save();ctx.clip();
@@ -379,7 +379,7 @@ function owlBody(PT,blink,flap){const f=PT.fur;
  else for(const m of[-1,1]){ellPath(m*6,1,2.6,5.5,m*.25,62+m);paint(mixHex(f,.18))}
  polyPath([[-5.5,-7],[-6.5,-13],[-2.5,-8.5]]);paint(f);polyPath([[5.5,-7],[6.5,-13],[2.5,-8.5]]);paint(f);
  ellPath(0,-1,6.8,8.2,0,64);paint(f);ctx.fillStyle=PT.belly;ctx.beginPath();ctx.ellipse(0,2,4.2,4.8,0,0,7);ctx.fill();
- for(const ex of[-2.7,2.7]){if(blink){ctx.strokeStyle='#2a2244';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(ex,-4.2,1.6,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
+ for(const ex of[-2.7,2.7]){if(DOT){ctx.fillStyle='#1b1430';ctx.beginPath();ctx.arc(ex,-4.2,.7,0,7);ctx.fill()}else if(blink){ctx.strokeStyle='#2a2244';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(ex,-4.2,1.6,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
   else{ctx.fillStyle='#fffbea';ctx.beginPath();ctx.arc(ex,-4.4,2.5,0,7);ctx.fill();ctx.fillStyle='#2a2244';ctx.beginPath();ctx.arc(ex+.2,-4.3,1.1,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+.6,-4.9,.4,0,7);ctx.fill()}}
  ctx.fillStyle='#f0b45a';ctx.beginPath();ctx.moveTo(-1,-2.6);ctx.lineTo(1,-2.6);ctx.lineTo(0,-.8);ctx.closePath();ctx.fill()}
 function drawOwlFly(){const PT=PETS.owl,k=clamp((catA-.2)/(OVER-.2),0,1);
@@ -389,10 +389,10 @@ function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.
  if(!free&&catA>=OVER&&catA<CEND){const q=(catA-OVER)/(CEND-OVER),e=q*q*(3-2*q);bob+=10*(1-e)+Math.sin(catA*36)*(1-e)*.8;tilt=-.6*(1-e);legs=1-e}
  else if(!free&&catA>=CEND)bob-=Math.sin(clamp((catA-CEND)/.25,0,1)*Math.PI)*3;
  if(PT.ears==='frog'&&catHappy>0)bob-=Math.abs(Math.sin(catHappy*9))*4;
- if(PT.ears==='penguin'){const bl=catHappy>0||(T+1.7)%4.6<.14,fl=Math.sin(T*(catHappy>0?20:3))*.25;ctx.save();ctx.translate(free?0:-34,bob-2);ctx.rotate(tilt*.3);
+ if(PT.ears==='penguin'){const bl=!DOT&&(catHappy>0||(T+1.7)%4.6<.14),fl=Math.sin(T*(catHappy>0?20:3))*.25;ctx.save();ctx.translate(free?0:-34,bob-2);ctx.rotate(tilt*.3);
   for(const m of[-1,1]){ctx.save();ctx.translate(m*6.2,-1);ctx.rotate(m*(.25+fl));ellPath(0,4,2.2,6,0,70+m);paint(mixHex(fur,.15));ctx.restore()}
   ellPath(0,0,7.2,10,0,72);paint(fur);ctx.fillStyle=PT.belly;ctx.beginPath();ctx.ellipse(1,3,4.6,6.6,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(1.2,-5,4.6,3.2,0,0,7);ctx.fill();
-  for(const ex of[-.8,3.4]){if(bl){ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ex,-5.2,1.2,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}else{ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex,-5.4,1.15,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+.4,-5.8,.4,0,7);ctx.fill()}}
+  for(const ex of[-.8,3.4]){if(bl){ctx.strokeStyle='#111';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ex,-5.2,1.2,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}else if(DOT){ctx.fillStyle='#1b1430';ctx.beginPath();ctx.arc(ex,-5.3,.68,0,7);ctx.fill()}else{ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex,-5.4,1.15,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+.4,-5.8,.4,0,7);ctx.fill()}}
   ctx.fillStyle='#f6a03c';ctx.beginPath();ctx.moveTo(.4,-3.6);ctx.lineTo(5.4,-2.6);ctx.lineTo(.6,-1.6);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(255,150,170,.5)';ctx.beginPath();ctx.ellipse(-2.6,-3,1.2,.8,0,0,7);ctx.ellipse(5.2,-3.6,1.1,.8,0,0,7);ctx.fill();
   ctx.fillStyle='#f6a03c';ctx.beginPath();ctx.ellipse(-2,9.6,2.2,1.1,0,0,7);ctx.ellipse(3,9.6,2.2,1.1,0,0,7);ctx.fill();ctx.restore();return}
  if(PT.ears==='owl'){ctx.save();ctx.translate(free?0:-34,bob-4);ctx.rotate(tilt*.3);owlBody(PT,catHappy>0||(T+2.1)%5<.14,catHappy>0?Math.sin(T*22)*.5:null);
@@ -408,17 +408,18 @@ function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.
  if(PT.ears==='hedgehog'){ctx.fillStyle=PT.spine;ellPath(-1.5,-.5,8.6,7.6,0,81);ctx.fill();ctx.beginPath();for(let i=0;i<=13;i++){const a=Math.PI*(.78+i*.075),j=Math.sin(i*2.3+T*1.5)*.4;ctx.moveTo(-1.5+Math.cos(a-.11)*7.4,-.5+Math.sin(a-.11)*6.6);ctx.lineTo(-1.5+Math.cos(a)*(12.2+j),-.5+Math.sin(a)*(10.6+j));ctx.lineTo(-1.5+Math.cos(a+.11)*7.4,-.5+Math.sin(a+.11)*6.6)}ctx.fill()}
  if(PT.ears==='frog'){ctx.fillStyle='#d9f0a8';ctx.beginPath();ctx.ellipse(2,4,4.6,4,0,0,7);ctx.fill()}
  petEars(PT,6.5,-8);circPath(6.5,-8,5.6,32);paint(fur);
- const blink=catHappy>0||(T+1.3)%4.5<.14;
+ const blink=!DOT&&(catHappy>0||(T+1.3)%4.5<.14);
  if(PT.ears==='frog'){for(const ex of[4,9]){circPath(ex,-12.5,2.6,34+ex);paint(fur);if(blink){ctx.strokeStyle='#1a2a10';ctx.lineWidth=1;ctx.beginPath();ctx.arc(ex,-12.5,1.3,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
-   else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,-12.8,1.8,0,7);ctx.fill();ctx.fillStyle='#1a2a10';ctx.beginPath();ctx.arc(ex+.4,-12.8,.8,0,7);ctx.fill()}}
+   else if(DOT){ctx.fillStyle='#1b1430';ctx.beginPath();ctx.arc(ex+.3,-12.6,.68,0,7);ctx.fill()}else{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,-12.8,1.8,0,7);ctx.fill();ctx.fillStyle='#1a2a10';ctx.beginPath();ctx.arc(ex+.4,-12.8,.8,0,7);ctx.fill()}}
   ctx.strokeStyle='#2a4a1a';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(8,-6.5,2.4,.2,Math.PI-.2);ctx.stroke()}
  else if(blink){ctx.strokeStyle=PT.eye;ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(5,-8,1.4,Math.PI*1.1,Math.PI*1.9);ctx.arc(9.2,-8,1.4,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
+ else if(DOT){ctx.fillStyle=PT.fur==='#141019'?'#ffd45e':'#1b1430';ctx.beginPath();ctx.arc(5.4,-8.2,.68,0,7);ctx.arc(9.4,-8.2,.68,0,7);ctx.fill();if(PT.fur!=='#141019'){ctx.fillStyle=PT.ears==='rabbit'?'#e88aa0':'#2a1a10';ctx.beginPath();ctx.arc(11.6,-6.6,.6,0,7);ctx.fill()}}
  else if(PT.eye==='#ffd45e'){glow(7,-8,7,[255,212,94],.35);ctx.fillStyle='#ffd45e';ctx.beginPath();ctx.arc(5,-8.4,1.3,0,7);ctx.arc(9.2,-8.4,1.3,0,7);ctx.fill()}
  else{ctx.fillStyle=PT.eye;ctx.beginPath();ctx.arc(5,-8.4,1.25,0,7);ctx.arc(9.2,-8.4,1.25,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(5.4,-8.9,.45,0,7);ctx.arc(9.6,-8.9,.45,0,7);ctx.fill();
   ctx.fillStyle=PT.ears==='rabbit'?'#e88aa0':'#2a1a10';ctx.beginPath();ctx.arc(11.6,-6.6,.8,0,7);ctx.fill()}
  ctx.fillStyle=fur;ctx.beginPath();ctx.arc(3,8.5,2,0,7);ctx.arc(7,8,2,0,7);ctx.fill();
  ctx.restore()}
-let catHappy=0,catA=-1,meowed=false;
+let catHappy=0,catA=-1,meowed=false,DOT=false;
 const GRIP=[-32,9.5];
 const C0=1.4,CD=1.8,OVER=C0+CD*.6,CEND=C0+CD;
 const climbK=()=>clamp((catA-C0)/CD,0,1);
