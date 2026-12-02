@@ -227,12 +227,13 @@ function showJar(){for(const k in jar)document.querySelector(`#j-${k} b`).textCo
 const flights=[];
 
 /* ---------- witch state ---------- */
-let wx=0,wy=0,wrot=0,loopP=-1,T=0;
+let wx=0,wy=0,wrot=0,loopP=-1,T=0,LOOPA=0,LOOPDY=0,UFLIP=false;
 function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+1.4)*4;
  const P=d?{dress:'#5b3d8f',cape:'#d1517a',hat:'#3a2a63',face:'#ffe7d3',stick:'#a8703e',bris:'#f2c45a',star:'#ffd84d'}
          :{dress:'#2b2254',cape:'#6e2650',hat:'#221a46',face:'#f2dacb',stick:'#6e4a33',bris:'#c99a52',star:'#ffe28a'};
  if(!d)Object.assign(P,OUTFITS[look.outfit].c,BROOMS[look.broom].c);
- ctx.save();ctx.translate(wx,wy);ctx.rotate(wrot);ctx.scale(ws,ws);ctx.lineJoin=ctx.lineCap='round';
+ UFLIP=!!(ride&&ride.key==='umbrella'&&!morph&&LOOPA!==0);
+ ctx.save();if(UFLIP){ctx.translate(wx,wy-LOOPDY);ctx.rotate(wrot-LOOPA);ctx.scale(ws,ws);ctx.save();ctx.translate(0,LOOPDY/ws*.6);ctx.translate(16,-54);ctx.rotate(LOOPA);ctx.translate(-16,54)}else{ctx.translate(wx,wy);ctx.rotate(wrot);ctx.scale(ws,ws)}ctx.lineJoin=ctx.lineCap='round';
  GRIP=ride?(ride.key==='umbrella'&&morph?[-27,43]:RGRIP[ride.key]):GRIP0;if(ride&&RDX[ride.key])ctx.translate(RDX[ride.key],0);
  if(morph&&ride&&ride.key==='umbrella'){UA=Math.sin(T*1.5)*.17+Math.sin(T*3.3)*.05;slA=Math.max(0,UA)*.9;slP=Math.min(0,UA)*.9;ctx.translate(8,43);ctx.rotate(UA);ctx.translate(-8,-43);
   if(Math.abs(UA)>.18&&T>umSlip+2.2){umSlip=T;labels.push({t:'💦',x:wx+(UA>0?44:-22)*ws,y:wy-14*ws,life:1.2,s:13})}}
@@ -283,7 +284,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
   const c=Math.cos(wrot),sn=Math.sin(wrot),tx=hx+Math.sin(tilt)*8,ty=hy-Math.cos(tilt)*8,WX=wx+ws*(tx*c-ty*sn),WY=wy+ws*(tx*sn+ty*c);cast.tip=[WX,WY];
   if(!cast.drink&&p>.25&&p<.68)for(let i=0;i<2;i++)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*90,vy:-140-Math.random()*120,life:1,dec:.8+Math.random()*.4,c:hex(col),r:1.6+Math.random()*2.2,g:120});
   if(cast.drink&&p>.25&&p<.7&&Math.random()<.3)parts.push({x:WX,y:WY,vx:(Math.random()-.5)*20,vy:-20,life:1,dec:1.6,c:hex(col),r:1.2})}
- if(ride)rideFront(ride.key,false);
+ if(UFLIP)ctx.restore();if(ride)rideFront(ride.key,false);
  if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}
  ctx.restore()}
 function rideBack(k){const t=T;
@@ -306,7 +307,7 @@ function rideFront(k,an){
  else if(k==='boat'){ctx.save();ctx.translate(-14,0);polyPath([[-26,8],[22,8],[-2,-20]]);paint('#f6f3ea');polyPath([[-2,-20],[22,8],[-2,8]]);ctx.fillStyle='rgba(180,180,200,.25)';ctx.fill();
   polyPath([[-60,-6],[-46,2],[42,2],[56,-6],[36,25],[-40,25]]);paint('#fbf8f0');polyPath([[-60,-6],[-46,2],[-40,25]]);ctx.fillStyle='rgba(180,180,200,.22)';ctx.fill();polyPath([[56,-6],[42,2],[36,25]]);ctx.fillStyle='rgba(180,180,200,.22)';ctx.fill();ctx.strokeStyle='rgba(150,150,175,.45)';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-46,2);ctx.lineTo(-40,25);ctx.moveTo(42,2);ctx.lineTo(36,25);ctx.moveTo(-2,2);ctx.lineTo(-2,25);ctx.stroke();ctx.restore()}
  else if(k==='umbrella'){if(an)return;const cx=12,cy=-88,R=36,sw2=Math.sin(T*1.3)*.05;ctx.save();ctx.translate(cx,-60);ctx.rotate(sw2);ctx.translate(-cx,60);
-  if(!cast){const dr=mode==='doodle'?'#5b3d8f':OUTFITS[look.outfit].c.dress;ctx.strokeStyle=dr;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(9,-29);ctx.quadraticCurveTo(18,-38,cx+4,-53);ctx.stroke()}ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,-58);ctx.arc(cx+4,-58,4,Math.PI,0,true);ctx.stroke();if(!cast){circPath(cx+4,-54.2,2.8,9);paint(mode==='doodle'?'#ffe7d3':'#f2dacb',1.6)}
+  if(!cast&&!UFLIP){const dr=mode==='doodle'?'#5b3d8f':OUTFITS[look.outfit].c.dress;ctx.strokeStyle=dr;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(9,-29);ctx.quadraticCurveTo(18,-38,cx+4,-53);ctx.stroke()}ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,-58);ctx.arc(cx+4,-58,4,Math.PI,0,true);ctx.stroke();if(!cast&&!UFLIP){circPath(cx+4,-54.2,2.8,9);paint(mode==='doodle'?'#ffe7d3':'#f2dacb',1.6)}
   const sc=6,bw=2*R/sc;ctx.beginPath();ctx.arc(cx,cy,R,Math.PI,0);for(let i=0;i<sc;i++){const x1=cx+R-i*bw;ctx.quadraticCurveTo(x1-bw/2,cy-5,x1-bw,cy)}ctx.closePath();ctx.fillStyle='#e9708f';ctx.fill();ctx.save();ctx.clip();
   ctx.fillStyle='#ffd1dc';for(let i=1;i<sc;i+=2){ctx.beginPath();ctx.moveTo(cx,cy-R);ctx.lineTo(cx-R+i*bw,cy+2);ctx.lineTo(cx-R+(i+1)*bw,cy+2);ctx.closePath();ctx.fill()}ctx.restore();
   ctx.fillStyle='#5a3e2a';ctx.beginPath();ctx.arc(cx,cy-R-1.5,2.2,0,7);ctx.fill();
@@ -403,7 +404,7 @@ function owlBody(PT,blink,flap){const f=PT.fur;
   else{ctx.fillStyle='#fffbea';ctx.beginPath();ctx.arc(ex,-4.4,2.5,0,7);ctx.fill();ctx.fillStyle='#2a2244';ctx.beginPath();ctx.arc(ex+.2,-4.3,1.1,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+.6,-4.9,.4,0,7);ctx.fill()}}
  ctx.fillStyle='#f0b45a';ctx.beginPath();ctx.moveTo(-1,-2.6);ctx.lineTo(1,-2.6);ctx.lineTo(0,-.8);ctx.closePath();ctx.fill()}
 function drawOwlFly(){const PT=PETS.owl,k=clamp((catA-.2)/(OVER-.2),0,1);
- ctx.save();ctx.translate(GRIP[0],GRIP[1]);ctx.rotate(-wrot);ctx.translate(-8+Math.sin(k*Math.PI*2)*16,-24-Math.sin(k*Math.PI)*18);ctx.rotate(Math.sin(T*6)*.12);
+ ctx.save();ctx.translate(GRIP[0],GRIP[1]);ctx.rotate(-(UFLIP?wrot-LOOPA:wrot));ctx.translate(-8+Math.sin(k*Math.PI*2)*16,-24-Math.sin(k*Math.PI)*18);ctx.rotate(Math.sin(T*6)*.12);
  owlBody(PT,false,Math.sin(catA*26));ctx.restore()}
 function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.sin(T*2.2)*(catHappy>0&&!free?7:3);let bob=free?0:Math.sin(T*1.7)*.6,tilt=0,legs=0;
  if(!free&&catA>=OVER&&catA<CEND){const q=(catA-OVER)/(CEND-OVER),e=q*q*(3-2*q);bob+=10*(1-e)+Math.sin(catA*36)*(1-e)*.8;tilt=-.6*(1-e);legs=1-e}
@@ -454,7 +455,7 @@ const climbK=()=>clamp((catA-C0)/CD,0,1);
 function stair(p){const n=3,i=Math.min(n-1,Math.floor(p*n)),f=p*n-i,e=f<.55?(1-Math.cos(f/.55*Math.PI))/2:1;return Math.min(1,(i+e)/n)}
 function drawCatHang(){const PT=PETS[look.pet],fur=PT.fur,k=climbK(),climb=k>0,p=k/.6;
  const len=1-stair(p)*.95,swing=Math.sin(catA*7)*.35*(climb?.25:1)+(climb?Math.sin(catA*40)*.05:0);
- ctx.save();ctx.translate(GRIP[0],GRIP[1]);ctx.rotate(-wrot+swing);ctx.lineCap='round';
+ ctx.save();ctx.translate(GRIP[0],GRIP[1]);ctx.rotate(-(UFLIP?wrot-LOOPA:wrot)+swing);ctx.lineCap='round';
  const hy=8*len+4,by=hy+10;
  // arms gripping the broom
  ctx.strokeStyle=fur;ctx.lineWidth=2.8;ctx.beginPath();ctx.moveTo(-2.5,0);ctx.lineTo(-3,hy-3);ctx.moveTo(2.5,0);ctx.lineTo(3,hy-3);ctx.stroke();
@@ -665,7 +666,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
   if(catA>CEND+.3)catA=-1}
  let lp=0;if(loopP>=0){loopP+=dt/1.3;if(loopP>=1)loopP=-1;else lp=loopP}
  const ease=lp?(1-Math.cos(lp*Math.PI))/2:0;
- wx=W*(W<600?.32:.34)+Math.sin(T*.23)*W*.04;wy=H*.47+Math.sin(T*.6)*H*.08+Math.sin(T*1.7)*5-Math.sin(ease*Math.PI)*50*ws;wrot=Math.cos(T*.6)*.07-ease*Math.PI*2;
+ wx=W*(W<600?.32:.34)+Math.sin(T*.23)*W*.04;wy=H*.47+Math.sin(T*.6)*H*.08+Math.sin(T*1.7)*5-Math.sin(ease*Math.PI)*50*ws;wrot=Math.cos(T*.6)*.07-ease*Math.PI*2;LOOPA=-ease*Math.PI*2;LOOPDY=-Math.sin(ease*Math.PI)*50*ws;
  const dk=fx&&fx.type==='drunk'?fxk:0;
  if(dk>0){const lv=cups>=2?1.6:1;wx+=Math.sin(T*.9)*W*.05*dk;wy+=H*.13*lv*drunkDesc()+(Math.sin(T*1.3)*H*.07+Math.sin(T*3.7)*8)*dk;wrot+=Math.sin(T*2.1)*.35*dk;
   if(cups>=2){if(T>slipAt+4+Math.random()*3){slipAt=T;labels.push({t:'💦',x:wx+20*ws,y:wy-30*ws,life:1.2,s:14})}const sp2=T-slipAt;if(sp2<.6){const q=Math.sin(sp2/.6*Math.PI);wy+=q*22*ws;wrot+=q*.3}}
