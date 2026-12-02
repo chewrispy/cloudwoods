@@ -310,7 +310,8 @@ function rideFront(k,an){
   const sc=6,bw=2*R/sc;ctx.beginPath();ctx.arc(cx,cy,R,Math.PI,0);for(let i=0;i<sc;i++){const x1=cx+R-i*bw;ctx.quadraticCurveTo(x1-bw/2,cy-5,x1-bw,cy)}ctx.closePath();ctx.fillStyle='#e9708f';ctx.fill();ctx.save();ctx.clip();
   ctx.fillStyle='#ffd1dc';for(let i=1;i<sc;i+=2){ctx.beginPath();ctx.moveTo(cx,cy-R);ctx.lineTo(cx-R+i*bw,cy+2);ctx.lineTo(cx-R+(i+1)*bw,cy+2);ctx.closePath();ctx.fill()}ctx.restore();
   ctx.fillStyle='#5a3e2a';ctx.beginPath();ctx.arc(cx,cy-R-1.5,2.2,0,7);ctx.fill();
-  ctx.save();ctx.translate(cx+30,cy-R-8);if(catA<.2||catA>=OVER)drawCat();ctx.restore();ctx.restore()}}
+  if(catA>=OVER&&catA<CEND){const q0=clamp((catA-OVER)/(CEND-OVER),0,1),q=q0*q0*(3-2*q0),ang=Math.PI+.04+(Math.PI*1.5-.17-Math.PI-.04)*q;ctx.save();ctx.translate(cx+Math.cos(ang)*R,cy+Math.sin(ang)*R);ctx.rotate(ang+Math.PI/2);ctx.translate(36,-9);drawCat();ctx.restore()}
+  else if(catA<.2||catA>=CEND){ctx.save();ctx.translate(cx+30,cy-R-8);drawCat();ctx.restore()}ctx.restore()}}
 
 function drawLeg(hx,hy,kx,ky,ax,ay,far,P){const sock=far?mixHex(P.sock||'#3a2b62',.4):(P.sock||'#3a2b62'),stripe=far?mixHex(P.stripe||'#8f7cc8',.45):(P.stripe||'#8f7cc8'),sw=Math.sin(T*1.7)*.8;ay+=sw;ax+=sw*.3;
  ctx.lineCap='round';ctx.strokeStyle=far?'#221a44':P.dress;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(kx,ky);ctx.stroke();
