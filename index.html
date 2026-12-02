@@ -244,7 +244,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  if((catA<.2||catA>=OVER)&&!(ride&&ride.key==='umbrella'))drawCat();
  if(morph&&T>morph.until){morph=null;const c=Math.cos(wrot),sn=Math.sin(wrot);poofAt(wx+ws*(6*c+20*sn),wy+ws*(6*sn-20*c));chime('star')}
  if(morph){ctx.save();ctx.translate(6,-15);ctx.scale(2.2,2.2);DOT=true;drawCat(morph.key,true);DOT=false;ctx.restore();
-  {const HX={owl:6,penguin:8}[morph.key]??13.2,HY={owl:-41,penguin:-41}[morph.key]??-48;ctx.save();ctx.translate(HX-2,HY+45);ctx.rotate(.12);polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);ellPath(2,-45,20,3.6,0,12);paint(P.hat);starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
+  {const HX={owl:6,penguin:8}[morph.key]??13.2,HY={owl:-41,penguin:-41}[morph.key]??-48;ctx.save();ctx.translate(HX-2,HY+45);ctx.rotate(.12);polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);ellPath(2,-45,25,3.8,0,12);paint(P.hat);starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
   if(cast)cast.tip=[wx,wy-40*ws];if(ride)rideFront(ride.key,true);if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}ctx.restore();return}
  drawLeg(2,5,13,10,9,21,true,P);
  smoothPath(J([[-5,-31],[7,-31],[17,3],[2,9],[-22,8]],4));paint(P.dress);
@@ -265,7 +265,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  {const cp=cast?clamp((T-cast.t0)/cast.dur,0,1):0,hop=cast?Math.abs(Math.sin(cp*Math.PI*3))*(1-cp)*5:0,tl=cast?Math.sin(cp*Math.PI*4)*.18*(1-cp):0;
  ctx.save();ctx.translate(2,-45-hop);ctx.rotate(tl);ctx.translate(-2,45);
  polyPath(J([[-9,-45],[13,-45],[2,-60],[-17-hop*1.2,-75+w1*.4-hop*.6]],11));paint(P.hat);
- ellPath(2,-45,20,3.6,0,12);paint(P.hat);
+ ellPath(2,-45,25,3.8,0,12);paint(P.hat);
  starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
  if(cast&&cast.kind==='potion'){const p=clamp((T-cast.t0)/cast.dur,0,1),ss=t=>t*t*(3-2*t),a0=.91,col=cast.col;
   let a,L=30,tilt;if(cast.drink){const k=p<.22?ss(p/.22):p<.74?1:1-ss((p-.74)/.26);a=a0+(-.62-a0)*k;L=30-16*k;tilt=-.3-k*(1.7+Math.sin(T*3)*.15)}
