@@ -234,7 +234,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  if(!d)Object.assign(P,OUTFITS[look.outfit].c,BROOMS[look.broom].c);
  ctx.save();ctx.translate(wx,wy);ctx.rotate(wrot);ctx.scale(ws,ws);ctx.lineJoin=ctx.lineCap='round';
  if(!d)glow(0,-20,95,GLOWC,.2);
- {const ck=morph?({hedgehog:1.55}[morph.key]||2.2)/2.2:1;if(ck<1){ctx.save();ctx.translate(6,4.8);ctx.scale(ck,ck);ctx.translate(-6,-4.8)}drawCape(P.cape,d?'#f08aa8':'#a8466f');if(ck<1)ctx.restore()}
+ {const ck=morph?({hedgehog:1.3}[morph.key]||2.2)/2.2:1;if(ck<1){ctx.save();ctx.translate(6,4.8);ctx.scale(ck,ck);ctx.translate(-6,-4.8)}drawCape(P.cape,d?'#f08aa8':'#a8466f');if(ck<1)ctx.restore()}
  if(ride&&T>ride.until){ride=null;const c=Math.cos(wrot),sn=Math.sin(wrot);poofAt(wx,wy+10*ws);chime('star')}
  if(ride)rideBack(ride.key);else{
  polyPath(J([[-58,7],[-92,-1+w1*.3],[-98,12],[-92,25-w1*.3],[-58,17]],2));paint(P.bris);
@@ -243,8 +243,8 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  seg(-62,12.5,60,-1,P.stick,4,3);}
  if((catA<.2||catA>=OVER)&&!(ride&&ride.key==='umbrella'))drawCat();
  if(morph&&T>morph.until){morph=null;const c=Math.cos(wrot),sn=Math.sin(wrot);poofAt(wx+ws*(6*c+20*sn),wy+ws*(6*sn-20*c));chime('star')}
- if(morph){const ms={hedgehog:1.55}[morph.key]||2.2,mty=4.8-9*ms;ctx.save();ctx.translate(6,mty);ctx.scale(ms,ms);DOT=true;drawCat(morph.key,true);DOT=false;ctx.restore();
-  {const k2=ms/2.2,HX=6+(({owl:6,penguin:8}[morph.key]??13.2)-6)*k2,HY=mty+((({owl:-41,penguin:-41}[morph.key]??-48)+15)*k2);ctx.save();ctx.translate(HX-2,HY+45);ctx.scale(Math.max(k2,.85),Math.max(k2,.85));ctx.rotate(.12);polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);ellPath(2,-45,25,3.8,0,12);paint(P.hat);starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
+ if(morph){const ms={hedgehog:1.3}[morph.key]||2.2,mty=4.8-9*ms;ctx.save();ctx.translate(6,mty);ctx.scale(ms,ms);DOT=true;drawCat(morph.key,true);DOT=false;ctx.restore();
+  {const k2=ms/2.2,HX=6+(({owl:6,penguin:8,hedgehog:5}[morph.key]??13.2)-6)*k2,HY=mty+((({owl:-41,penguin:-41,hedgehog:-44}[morph.key]??-48)+15)*k2);ctx.save();ctx.translate(HX-2,HY+45);{const hs=morph.key==='hedgehog'?.68:Math.max(k2,.85);ctx.scale(hs,hs)}ctx.rotate(.12);polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);ellPath(2,-45,25,3.8,0,12);paint(P.hat);starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
   {const PT=PETS[morph.key];if(['cat','fox','rabbit','squirrel'].includes(PT.ears)){ctx.save();ctx.translate(6,mty);ctx.scale(ms,ms);ctx.translate(-3,0);frontEar(PT,6.5,-8);ctx.restore()}}
   if(cast)cast.tip=[wx,wy-40*ws];if(ride)rideFront(ride.key,true);if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}ctx.restore();return}
  drawLeg(2,5,13,10,9,21,true,P);
@@ -353,19 +353,18 @@ const friends={cat:1};try{Object.assign(friends,JSON.parse(localStorage.getItem(
 let owlTamed=!!friends.owl;
 if(!PETS[look.pet]||!friends[look.pet])look.pet='cat';if(!OUTFITS[look.outfit])look.outfit='classic';if(!BROOMS[look.broom])look.broom='wood';
 const mixHex=(h,k)=>rgba(mix(hex(h),[0,0,0],k));
-function petEars(PT,x,y){const f=PT.fur;
- if(PT.ears==='cat'){polyPath([[x-5.5,y-2],[x-4.5,y-10],[x-1,y-4]]);paint(f);polyPath([[x+5.5,y-2],[x+4.5,y-10],[x+1,y-4]]);paint(f)}
- else if(PT.ears==='fox'){polyPath([[x-5.8,y-2],[x-5.5,y-12.5],[x-.6,y-4.5]]);paint(f);polyPath([[x+5.8,y-2],[x+5.5,y-12.5],[x+.6,y-4.5]]);paint(f);
-  ctx.fillStyle='#3a2014';for(const m of[-1,1]){ctx.beginPath();ctx.moveTo(x+m*5.6,y-12.5);ctx.lineTo(x+m*4.6,y-9.5);ctx.lineTo(x+m*6,y-9.8);ctx.fill()}}
- else if(PT.ears==='squirrel'){for(const m of[-1,1]){ellPath(x+m*3.6,y-6.4,1.9,3,m*.25,46+m);paint(f);ctx.strokeStyle=f;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x+m*3.8,y-9);ctx.lineTo(x+m*4.4,y-11);ctx.stroke()}}
+function petEars(PT,x,y){const f=PT.fur,L=!(DOT&&['cat','fox','rabbit','squirrel'].includes(PT.ears)),MS=L?[-1,1]:[1];
+ if(PT.ears==='cat'){if(L){polyPath([[x-5.5,y-2],[x-4.5,y-10],[x-1,y-4]]);paint(f)}polyPath([[x+5.5,y-2],[x+4.5,y-10],[x+1,y-4]]);paint(f)}
+ else if(PT.ears==='fox'){if(L){polyPath([[x-5.8,y-2],[x-5.5,y-12.5],[x-.6,y-4.5]]);paint(f)}polyPath([[x+5.8,y-2],[x+5.5,y-12.5],[x+.6,y-4.5]]);paint(f);
+  ctx.fillStyle='#3a2014';for(const m of MS){ctx.beginPath();ctx.moveTo(x+m*5.6,y-12.5);ctx.lineTo(x+m*4.6,y-9.5);ctx.lineTo(x+m*6,y-9.8);ctx.fill()}}
+ else if(PT.ears==='squirrel'){for(const m of MS){ellPath(x+m*3.6,y-6.4,1.9,3,m*.25,46+m);paint(f);ctx.strokeStyle=f;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x+m*3.8,y-9);ctx.lineTo(x+m*4.4,y-11);ctx.stroke()}}
  else if(PT.ears==='hedgehog'){for(const m of[-1,1]){circPath(x+m*3.4,y-5,1.7,48+m);paint(mixHex(f,.12))}}
- else if(PT.ears==='rabbit'){for(const m of[-1,1]){ellPath(x+m*2.4,y-10,1.9,6.5,m*.15,44+m);paint(f);ctx.fillStyle=PT.inner;ctx.beginPath();ctx.ellipse(x+m*2.4,y-10,.8,4.6,m*.15,0,7);ctx.fill()}}}
-function frontEar(PT,x,y){const f=PT.fur,E=PT.ears,rot=(px,py,r)=>{ctx.translate(px,py);ctx.rotate(r);ctx.translate(-px,-py)};ctx.save();
- if(E==='cat'){rot(x+3,y-3,.55);polyPath([[x+5.5,y-2],[x+4.5,y-10],[x+1,y-4]]);paint(f)}
- else if(E==='fox'){rot(x+3,y-3,.55);polyPath([[x+5.8,y-2],[x+5.5,y-12.5],[x+.6,y-4.5]]);paint(f);ctx.fillStyle='#3a2014';ctx.beginPath();ctx.moveTo(x+5.6,y-12.5);ctx.lineTo(x+4.6,y-9.5);ctx.lineTo(x+6,y-9.8);ctx.fill()}
- else if(E==='rabbit'){rot(x+2.4,y-4,.6);ellPath(x+2.4,y-10,1.9,6.5,.15,45);paint(f);ctx.fillStyle=PT.inner;ctx.beginPath();ctx.ellipse(x+2.4,y-10,.8,4.6,.15,0,7);ctx.fill()}
- else if(E==='squirrel'){rot(x+3.6,y-4,.5);ellPath(x+3.6,y-6.4,1.9,3,.25,47);paint(f);ctx.strokeStyle=f;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x+3.8,y-9);ctx.lineTo(x+4.4,y-11);ctx.stroke()}
- ctx.restore()}
+ else if(PT.ears==='rabbit'){for(const m of MS){ellPath(x+m*2.4,y-10,1.9,6.5,m*.15,44+m);paint(f);ctx.fillStyle=PT.inner;ctx.beginPath();ctx.ellipse(x+m*2.4,y-10,.8,4.6,m*.15,0,7);ctx.fill()}}}
+function frontEar(PT,x,y){const f=PT.fur,E=PT.ears;
+ if(E==='cat'){polyPath([[x-5.5,y-2],[x-4.5,y-10],[x-1,y-4]]);paint(f)}
+ else if(E==='fox'){polyPath([[x-5.8,y-2],[x-5.5,y-12.5],[x-.6,y-4.5]]);paint(f);ctx.fillStyle='#3a2014';ctx.beginPath();ctx.moveTo(x-5.6,y-12.5);ctx.lineTo(x-4.6,y-9.5);ctx.lineTo(x-6,y-9.8);ctx.fill()}
+ else if(E==='rabbit'){ellPath(x-2.4,y-10,1.9,6.5,-.15,43);paint(f);ctx.fillStyle=PT.inner;ctx.beginPath();ctx.ellipse(x-2.4,y-10,.8,4.6,-.15,0,7);ctx.fill()}
+ else if(E==='squirrel'){ellPath(x-3.6,y-6.4,1.9,3,-.25,45);paint(f);ctx.strokeStyle=f;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x-3.8,y-9);ctx.lineTo(x-4.4,y-11);ctx.stroke()}}
 let taming=null,moonLove=0,cast=null;const flashes=[];
 function drawFlashes(){for(let i=flashes.length-1;i>=0;i--){const f=flashes[i],q=(T-f.t0)/.5;if(q>=1){flashes.splice(i,1);continue}const r=(6+q*20)*Math.max(ws,1),a=1-q;
  glow(f.x,f.y,r*2.2,[255,240,190],a*.8);ctx.save();ctx.translate(f.x,f.y);ctx.rotate(q*.8);ctx.fillStyle=`rgba(255,252,236,${a})`;ctx.beginPath();for(let k=0;k<8;k++){const ang=k*Math.PI/4,rr=k%2?r*.28:r;ctx.lineTo(Math.cos(ang)*rr,Math.sin(ang)*rr)}ctx.closePath();ctx.fill();ctx.restore()}}const CAST=1.15;
@@ -396,6 +395,14 @@ function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.
  if(!free&&catA>=OVER&&catA<CEND){const q=(catA-OVER)/(CEND-OVER),e=q*q*(3-2*q);bob+=10*(1-e)+Math.sin(catA*36)*(1-e)*.8;tilt=-.6*(1-e);legs=1-e}
  else if(!free&&catA>=CEND)bob-=Math.sin(clamp((catA-CEND)/.25,0,1)*Math.PI)*3;
  if(PT.ears==='frog'&&catHappy>0)bob-=Math.abs(Math.sin(catHappy*9))*4;
+ if(PT.ears==='hedgehog'){ctx.save();ctx.translate(free?0:-34,bob);
+  ctx.fillStyle='#e9c9a0';ctx.beginPath();ctx.ellipse(1.5,8.6,1.6,1,0,0,7);ctx.ellipse(5.5,8.6,1.6,1,0,0,7);ctx.fill();
+  ctx.fillStyle=PT.spine;ctx.beginPath();ctx.arc(0,0,8.6,0,7);ctx.fill();ctx.beginPath();for(let i=0;i<24;i++){const a=i/24*Math.PI*2+.1,j=Math.sin(i*2.7+T*1.6)*.5;if(Math.cos(a)>.55&&Math.sin(a)>-.35)continue;
+   ctx.moveTo(Math.cos(a-.14)*8,Math.sin(a-.14)*8);ctx.lineTo(Math.cos(a)*(12.6+j),Math.sin(a)*(12.6+j));ctx.lineTo(Math.cos(a+.14)*8,Math.sin(a+.14)*8)}ctx.fill();
+  ctx.fillStyle=mixHex(PT.spine,.25);for(const[a,b]of[[-3,-3],[1,-5],[-4,2],[2,1]]){ctx.beginPath();ctx.arc(a,b,.8,0,7);ctx.fill()}
+  circPath(7,2,3.6,91);paint(fur);circPath(5.2,-.9,1,92);paint(mixHex(fur,.12));
+  ctx.fillStyle='#1b1430';ctx.beginPath();ctx.arc(6.6,1.3,.6,0,7);ctx.arc(8.8,1.3,.6,0,7);ctx.fill();ctx.beginPath();ctx.arc(10.5,2.6,.65,0,7);ctx.fill();
+  ctx.fillStyle='rgba(255,150,170,.55)';ctx.beginPath();ctx.ellipse(8,3.6,1,.6,0,0,7);ctx.fill();ctx.restore();return}
  if(PT.ears==='penguin'){const bl=!DOT&&(catHappy>0||(T+1.7)%4.6<.14),fl=Math.sin(T*(catHappy>0?20:3))*.25;ctx.save();ctx.translate(free?0:-34,bob-2);ctx.rotate(tilt*.3);
   for(const m of[-1,1]){ctx.save();ctx.translate(m*6.2,-1);ctx.rotate(m*(.25+fl));ellPath(0,4,2.2,6,0,70+m);paint(mixHex(fur,.15));ctx.restore()}
   ellPath(0,0,7.2,10,0,72);paint(fur);ctx.fillStyle=PT.belly;ctx.beginPath();ctx.ellipse(1,3,4.6,6.6,0,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(1.2,-5,4.6,3.2,0,0,7);ctx.fill();
