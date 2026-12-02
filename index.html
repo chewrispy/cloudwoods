@@ -812,7 +812,7 @@ const loadJ=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k
 const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const potions=loadJ('hush-potions',{}),found=loadJ('hush-recipes',{});
 let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,sink=null,witchZone=null,seaY=0;const meteors=[],bubbles=[],pops=[],dust=[];let wishStar=null,morph=null,wishes=0;try{wishes=Number(localStorage.getItem('hush-wish'))||0}catch(e){}const saveWish=()=>{try{localStorage.setItem('hush-wish',wishes)}catch(e){}};
-let UA=0,slA=0,slP=0,umSlip=-9;function umbT(){ctx.translate(8,43);ctx.rotate(slA);ctx.translate(-8,-43);ctx.translate(21,9.4);ctx.rotate(.32);ctx.translate(-6,-4.8)}
+let UA=0,slA=0,slP=0,umSlip=-9;function umbT(){ctx.translate(8,43);ctx.rotate(slA);ctx.translate(-8,-43);ctx.translate(21,9.4+((morph&&{penguin:5}[morph.key])||0));ctx.rotate(.32);ctx.translate(-6,-4.8)}
 const RSINK={cloud:8,cup:11,boat:11,moon:4};let lastHY=-48;
 const MSZ={hedgehog:1.3,frog:1.05,squirrel:1.35},MBOT={owl:3.4};
 const MORPH={cat:'고양이',rabbit:'토끼',frog:'개구리',owl:'부엉이',fox:'여우',penguin:'펭귄',squirrel:'다람쥐',hedgehog:'고슴도치'};
