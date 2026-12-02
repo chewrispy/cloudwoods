@@ -233,6 +233,8 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
          :{dress:'#2b2254',cape:'#6e2650',hat:'#221a46',face:'#f2dacb',stick:'#6e4a33',bris:'#c99a52',star:'#ffe28a'};
  if(!d)Object.assign(P,OUTFITS[look.outfit].c,BROOMS[look.broom].c);
  ctx.save();ctx.translate(wx,wy);ctx.rotate(wrot);ctx.scale(ws,ws);ctx.lineJoin=ctx.lineCap='round';
+ if(morph&&ride&&ride.key==='umbrella'){UA=Math.sin(T*1.5)*.17+Math.sin(T*3.3)*.05;slA=Math.max(0,UA)*.9;slP=Math.min(0,UA)*.9;ctx.translate(8,43);ctx.rotate(UA);ctx.translate(-8,-43);
+  if(Math.abs(UA)>.18&&T>umSlip+2.2){umSlip=T;labels.push({t:'💦',x:wx+(UA>0?44:-22)*ws,y:wy-14*ws,life:1.2,s:13})}}
  if(!d)glow(0,-20,95,GLOWC,.2);
  {const ck=morph?((MSZ[morph.key]||2.2))/2.2:1,sk=morph&&ride?(RSINK[ride.key]||0):0,um=morph&&ride&&ride.key==='umbrella';if(ck<1||sk||um){ctx.save();if(um)umbT();ctx.translate(6,4.8+sk);ctx.scale(ck,ck);ctx.translate(-6,-4.8)}drawCape(P.cape,d?'#f08aa8':'#a8466f');if(ck<1||sk||um)ctx.restore()}
  if(ride&&T>ride.until){ride=null;const c=Math.cos(wrot),sn=Math.sin(wrot);poofAt(wx,wy+10*ws);chime('star')}
@@ -284,12 +286,12 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}
  ctx.restore()}
 function rideBack(k){const t=T;
- if(k==='umbrella'&&morph){const cx=8,R=36,cy=7+R,sw2=Math.sin(T*1.3)*.04;ctx.save();ctx.translate(cx,cy);ctx.rotate(sw2);ctx.translate(-cx,-cy);
+ if(k==='umbrella'&&morph){const cx=8,R=36,cy=7+R,sw2=0;ctx.save();ctx.translate(cx,cy);ctx.rotate(sw2);ctx.translate(-cx,-cy);
   ctx.strokeStyle='#5a3e2a';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,cy+30);ctx.arc(cx+4,cy+30,4,Math.PI,0,true);ctx.stroke();
   const sc=6,bw=2*R/sc;ctx.beginPath();ctx.arc(cx,cy,R,Math.PI,0);for(let i=0;i<sc;i++){const x1=cx+R-i*bw;ctx.quadraticCurveTo(x1-bw/2,cy-5,x1-bw,cy)}ctx.closePath();ctx.fillStyle='#e9708f';ctx.fill();ctx.save();ctx.clip();
   ctx.fillStyle='#ffd1dc';for(let i=1;i<sc;i+=2){ctx.beginPath();ctx.moveTo(cx,cy-R);ctx.lineTo(cx-R+i*bw,cy+2);ctx.lineTo(cx-R+(i+1)*bw,cy+2);ctx.closePath();ctx.fill()}ctx.restore();
   ctx.fillStyle='#5a3e2a';ctx.beginPath();ctx.arc(cx,cy-R-1.5,2.2,0,7);ctx.fill();
-  if(catA<.2||catA>=OVER){const px=cx-13,py=cy-Math.sqrt(R*R-(px-cx)*(px-cx));ctx.save();ctx.translate(px,py);ctx.rotate(-.36);ctx.translate(34,-9);drawCat();ctx.restore()}ctx.restore();return}
+  if(catA<.2||catA>=OVER){const px=cx-13,py=cy-Math.sqrt(R*R-(px-cx)*(px-cx));ctx.save();ctx.translate(cx,cy);ctx.rotate(slP);ctx.translate(-cx,-cy);ctx.translate(px,py);ctx.rotate(-.36);ctx.translate(34,-9);drawCat();ctx.restore()}ctx.restore();return}
  if(k==='moon'){ctx.save();glow(-6,6,70,[255,236,170],.35);ctx.beginPath();ctx.arc(-6,-30,54,0,7);ctx.clip();ctx.beginPath();ctx.rect(-80,-100,160,140);ctx.arc(-6,-47,57,0,7);const g=ctx.createLinearGradient(0,-10,0,26);g.addColorStop(0,'#fff9d8');g.addColorStop(1,'#ffd97a');ctx.fillStyle=g;ctx.fill('evenodd');
   ctx.fillStyle='rgba(230,190,110,.45)';for(const[a,b,r]of[[-30,14,2.6],[10,16,2],[-12,19,1.6]]){ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.fill()}ctx.restore()}
  else if(k==='cup'){ctx.fillStyle='#b9784a';ctx.beginPath();ctx.ellipse(0,-1,34,6,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,240,220,.35)';ctx.beginPath();ctx.ellipse(-8,-2,12,2,0,0,7);ctx.fill()}
@@ -810,7 +812,7 @@ const loadJ=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k
 const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const potions=loadJ('hush-potions',{}),found=loadJ('hush-recipes',{});
 let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,sink=null,witchZone=null,seaY=0;const meteors=[],bubbles=[],pops=[],dust=[];let wishStar=null,morph=null,wishes=0;try{wishes=Number(localStorage.getItem('hush-wish'))||0}catch(e){}const saveWish=()=>{try{localStorage.setItem('hush-wish',wishes)}catch(e){}};
-function umbT(){ctx.translate(21,9.4);ctx.rotate(.32);ctx.translate(-6,-4.8)}
+let UA=0,slA=0,slP=0,umSlip=-9;function umbT(){ctx.translate(8,43);ctx.rotate(slA);ctx.translate(-8,-43);ctx.translate(21,9.4);ctx.rotate(.32);ctx.translate(-6,-4.8)}
 const RSINK={cloud:8,cup:11,boat:11,moon:4};let lastHY=-48;
 const MSZ={hedgehog:1.3,frog:1.05,squirrel:1.35},MBOT={owl:3.4};
 const MORPH={cat:'고양이',rabbit:'토끼',frog:'개구리',owl:'부엉이',fox:'여우',penguin:'펭귄',squirrel:'다람쥐',hedgehog:'고슴도치'};
