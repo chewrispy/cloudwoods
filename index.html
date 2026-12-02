@@ -714,7 +714,7 @@ function handleTap(x,y){
   if(!friends.rabbit&&!taming){moonLove++;if(moonLove>=3){moonLove=0;taming={t0:T,x0:mx,y0:my,key:'rabbit'}}}return}}
  {const c=Math.cos(wrot),s=Math.sin(wrot),lx=-30*ws,ly=-4*ws,cx=wx+lx*c-ly*s,cy=wy+lx*s+ly*c;
   if(Math.hypot(x-cx,y-cy)<26*Math.max(ws,1)&&loopP<0&&catA<0){catHappy=1.8;labels.push({t:'♡',x:cx,y:cy-22*ws,life:1.3});petSound(false);return}}
- if(Math.hypot(x-wx,y-(wy-20*ws))<55*ws){if(loopP<0){loopP=0;catA=0;meowed=false;catHappy=0;burst(wx,wy,14,[GLOWC,WHITE,[255,220,140]])}return}
+ if(Math.hypot(x-wx,y-(wy-20*ws))<55*ws){if(loopP<0){loopP=0;catA=(ride&&ride.key==='umbrella'&&!morph)?-1:0;meowed=false;catHappy=0;burst(wx,wy,14,[GLOWC,WHITE,[255,220,140]])}return}
  for(const f of flocks)for(const b of f.birds)if(!f.sc&&Math.hypot(x-(f.x+b.dx),y-(f.y+b.dy))<30){f.sc=T;flockSound(f.bat);return}
  let best=null,bd=1e9;for(const e of ents){if(e.k==='cloud')continue;const d=Math.hypot(x-e.x,y-e.yy);if(d<hitR(e)&&d<bd){best=e;bd=d}}
  if(!best){burst(x,y,6,[WHITE,GLOWC]);return}
