@@ -45,7 +45,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .fill{position:absolute;left:0;right:0;bottom:0;transition:height .6s}
 .bottles b{display:block;font-size:22px}
 .bottles small{display:block;font-size:13px;opacity:.75;min-height:2.6em}
-.potions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.potions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.pnote{margin:0;font-size:13px;opacity:.8}.pnote b{font-weight:600}
 .potions:empty{display:none}
 .bag{display:flex;gap:0;padding:4px 6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:100%;overflow-x:auto}.bag[hidden]{display:none}
 .bagb{position:relative;width:44px;height:44px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.12);cursor:pointer;display:grid;place-items:center;transition:transform .15s}.bagb:active{transform:scale(.88)}
@@ -147,7 +147,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
  <div class="glass bigglass"><div class="fill" id="resFill" style="height:78%"></div></div>
  <h2 id="resT"></h2><p class="sub" id="resD"></p>
  <button class="close" id="useNow">하늘에 뿌리기</button>
- <button class="close ghost" id="keep">선반에 보관하기</button>
+ <button class="close ghost" id="keep">주머니에 넣기</button>
 </div></div>
 <script>
 {
@@ -805,7 +805,7 @@ function setBag(o){bagOpen=o;if(o)document.getElementById('hint').style.opacity=
 document.getElementById('bagT').addEventListener('click',()=>setBag(!bagOpen));addEventListener('resize',()=>{if(bagOpen)placeBag()});
 function renderBag(){const bg=document.getElementById('bag'),ks=Object.keys(POTIONS).filter(k=>potions[k]>0);document.getElementById('bagw').hidden=!ks.length;if(!ks.length&&bagOpen)setBag(false);bg.innerHTML=ks.map(k=>`<button class="bagb" data-k="${k}" style="color:${POTIONS[k].col}" aria-label="${POTIONS[k].name} 쓰기, ${Number(potions[k])}병 남음" title="${POTIONS[k].name}"><i aria-hidden="true">${POTIONS[k].emo}</i><b>${Number(potions[k])}</b></button>`).join('')}
 document.getElementById('bag').addEventListener('click',ev=>{const b=ev.target.closest('.bagb');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);renderBag();usePotion(k)});
-function renderPotions(){renderBag();document.getElementById('potions').innerHTML=Object.keys(POTIONS).filter(k=>potions[k]>0).map(k=>`<button class="pchip" data-k="${k}" style="color:${POTIONS[k].col}"><i style="background:${POTIONS[k].col}"></i><span style="color:var(--ink)">${POTIONS[k].name} ${Number(potions[k])} · 쓰기</span></button>`).join('')}
+function renderPotions(){renderBag();const n=Object.keys(POTIONS).reduce((a,k)=>a+(Number(potions[k])||0),0);document.getElementById('potions').innerHTML=n?`<p class="pnote">만든 물약 ${n}병은 아래 <b>물약 주머니</b>에 들어 있어.</p>`:''}
 
 /* ---------- magic ---------- */
 const magic=document.getElementById('magic'),PEMO={cat:'🐈‍⬛',rabbit:'🐇',fox:'🦊',frog:'🐸',owl:'🦉'};
