@@ -87,7 +87,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .bigglass{width:80px;height:116px;margin:6px auto 14px}
 .panel h2,.panel .sub{text-align:center}
 .panel h3{margin:16px 0 8px;font-size:15px;font-weight:700;opacity:.9}
-.mrow{display:flex;flex-wrap:wrap;gap:8px}
+.mrow{display:flex;flex-wrap:wrap;gap:8px}.wn{font-size:13px;font-weight:400;opacity:.8;margin-left:4px}
 .mchip{display:flex;align-items:center;gap:7px;font:inherit;font-size:14px;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;min-height:44px;padding:0 14px 0 10px;cursor:pointer}
 .mchip[aria-pressed=true]{background:rgba(255,255,255,.9);color:#241c40}
 .mchip i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.6)}
@@ -138,6 +138,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </div></div>
 <div class="brew" id="magic" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="magicT">
  <h2 id="magicT">마녀의 마법</h2><p class="sub">지팡이를 휘둘러 바꿔봐.</p>
+ <h3>소원 <span id="wishN" class="wn"></span></h3><div class="mrow" id="mWish"></div>
  <h3>함께 타는 친구</h3><div class="mrow" id="mPet"></div>
  <h3>옷</h3><div class="mrow" id="mOutfit"></div>
  <h3>빗자루</h3><div class="mrow" id="mBroom"></div>
@@ -239,6 +240,10 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  if(look.broom==='star'){starPath(-96,12,5,5,77,T);ctx.fillStyle='#fff0a8';ctx.fill()}
  seg(-62,12.5,60,-1,P.stick,4,3);
  if(catA<.2||catA>=OVER)drawCat();
+ if(morph&&T>morph.until){morph=null;const c=Math.cos(wrot),sn=Math.sin(wrot);poofAt(wx+ws*(6*c+20*sn),wy+ws*(6*sn-20*c));chime('star')}
+ if(morph){ctx.save();ctx.translate(6,-15);ctx.scale(2.2,2.2);drawCat(morph.key,true);ctx.restore();
+  {const HX=morph.key==='owl'?6:13.7,HY=morph.key==='owl'?-35:-40;ctx.save();ctx.translate(HX-2,HY+45);ctx.rotate(.12);polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);ellPath(2,-45,16,3.6,0,12);paint(P.hat);starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
+  if(cast)cast.tip=[wx,wy-40*ws];if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}ctx.restore();return}
  drawLeg(2,5,13,10,9,21,true,P);
  smoothPath(J([[-5,-31],[7,-31],[17,3],[2,9],[-22,8]],4));paint(P.dress);
  drawLeg(6,5,18,10,15,22,false,P);
@@ -633,6 +638,7 @@ const endPress=ev=>{if(!press)return;const p0=press;press=null;if(ev.type==='poi
 cv.addEventListener('pointerup',endPress);cv.addEventListener('pointercancel',endPress);
 function handleTap(x,y){
  if(!firstTap){firstTap=true;setTimeout(()=>document.getElementById('hint').style.opacity=0,2500)}
+ if(wishStar&&Math.hypot(x-wishStar.x,y-wishStar.y)<50){catchWish();return}
  for(const b of bubbles)if(b.frog&&Math.hypot(x-b.x,y-b.y)<b.r+12){bubbles.splice(bubbles.indexOf(b),1);burst(b.x,b.y,18,[[190,240,255],WHITE,[190,255,170]]);popSnd();if(!taming)taming={t0:T,x0:b.x,y0:b.y,key:'frog'};return}
  {let hit=null,hd=1e9;for(const b of bubbles)if(!b.frog){const d=Math.hypot(x-b.x,y-b.y);if(d<b.r+14&&d<hd){hd=d;hit=b}}if(hit){bubbles.splice(bubbles.indexOf(hit),1);bubPop(hit);return}}
  if(night>.4){const mx=W*.8,my=H*.17,r=20*Math.max(U,.8);if(Math.hypot(x-mx,y-my)<r*1.9){burst(mx,my,10,[[255,246,210],WHITE]);moonThud();
@@ -740,7 +746,11 @@ function recipe(a){if(a.join()==='sun,glow,star')return'drunk';const c={star:0,g
 const loadJ=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}};
 const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const potions=loadJ('hush-potions',{}),found=loadJ('hush-recipes',{});
-let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,sink=null,witchZone=null,seaY=0;const meteors=[],bubbles=[],pops=[],dust=[];
+let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,sink=null,witchZone=null,seaY=0;const meteors=[],bubbles=[],pops=[],dust=[];let wishStar=null,morph=null,wishes=0;try{wishes=Number(localStorage.getItem('hush-wish'))||0}catch(e){}const saveWish=()=>{try{localStorage.setItem('hush-wish',wishes)}catch(e){}};
+const MORPH={cat:'고양이',rabbit:'토끼',frog:'개구리',owl:'부엉이'};
+function poofAt(px,py){burst(px,py,26,[[255,236,170],WHITE,[200,180,255]]);for(let i=0;i<10;i++)parts.push({x:px+(Math.random()-.5)*26,y:py+(Math.random()-.5)*20,vx:(Math.random()-.5)*50,vy:-10-Math.random()*24,life:1,dec:1.1,c:[255,255,255],r:6+Math.random()*6})}
+function catchWish(){const s=wishStar;wishStar=null;if(fx)fx.wished=1;wishes++;saveWish();burst(s.x,s.y,30,[[255,230,140],WHITE,[255,200,120]]);labels.push({t:'🌠 소원권 +1',x:s.x,y:s.y-28,life:2.2,s:16});chime('star')}
+function wishMorph(k){if(k==='off'){magic.hidden=true;if(morph){morph.until=T}return}if(wishes<1)return;wishes--;saveWish();magic.hidden=true;castMagic(()=>{morph={key:k,until:T+60};poofAt(wx,wy-20*ws);petSound(false)})}
 let lvFrom=0,lvTo=0,lvT0=0,lvDur=7;
 function drunkDesc(){if(fall)return 1;if(!fx||fx.type!=='drunk')return 0;const k=clamp((T-lvT0)/lvDur,0,1),e=k*k*(3-2*k),b=clamp((fx.until-T)/4,0,1);return Math.min(lvFrom+(lvTo-lvFrom)*e,b)}
 function fxK(){if(!fx)return 0;const a=clamp((T-fx.t0)/2.5,0,1),b=clamp((fx.until-T)/3,0,1);if(T>fx.until){fx=null;return 0}return Math.min(a,b)}
@@ -762,6 +772,9 @@ function drawFxSky(dt){if(!fx)return;const k=fxk;
    const wave=x=>Math.sin(x*.007+T*.35+r*2)*H*.05+Math.sin(x*.019-T*.6+r)*H*.02;
    ctx.moveTo(0,base-hh+wave(0));for(let x=0;x<=W+12;x+=12)ctx.lineTo(x,base-hh+wave(x));for(let x=W+12;x>=0;x-=12)ctx.lineTo(x,base+hh*1.6+wave(x)*.6);ctx.closePath();ctx.fill()});
   ctx.restore()}
+ if(fx.type==='meteor'&&!fx.wished&&!wishStar&&T-fx.t0>3&&T<fx.until-6&&Math.random()<dt/3){const a=.38+Math.random()*.2;wishStar={x:W*(.6+Math.random()*.45),y:-10+Math.random()*H*.1,vx:-Math.cos(a)*150*Math.max(U,.8),vy:Math.sin(a)*150*Math.max(U,.8)}}
+ if(wishStar){const m=wishStar;m.x+=m.vx*dt;m.y+=m.vy*dt;if(m.x<-60||m.y>H*.9)wishStar=null;else{const tx=m.x-m.vx*.9,ty=m.y-m.vy*.9,g=ctx.createLinearGradient(m.x,m.y,tx,ty);g.addColorStop(0,'rgba(255,230,150,.95)');g.addColorStop(1,'rgba(255,200,120,0)');ctx.strokeStyle=g;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(m.x,m.y);ctx.lineTo(tx,ty);ctx.stroke();
+  const pu=.75+.25*Math.sin(T*8);glow(m.x,m.y,34*pu,[255,220,140],.75);starPath(m.x,m.y,9*pu,5,61,T*2);ctx.fillStyle='#fff6c8';ctx.fill();if(Math.random()<.5)parts.push({x:m.x,y:m.y,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*30,life:1,dec:1.4,c:[255,230,150],r:1+Math.random()*1.6})}}
  if(fx.type==='meteor'&&k>0&&Math.random()<dt*3.5*k){const a=.5+Math.random()*.3;meteors.push({x:Math.random()*W*1.1,y:-20+Math.random()*H*.25,vx:-Math.cos(a)*520,vy:Math.sin(a)*520,life:1})}
  ctx.lineCap='round';for(let i=meteors.length-1;i>=0;i--){const m=meteors[i];m.x+=m.vx*dt;m.y+=m.vy*dt;m.life-=dt*1.1;if(m.life<=0){meteors.splice(i,1);continue}
   const tx=m.x-m.vx*.16,ty=m.y-m.vy*.16,g=ctx.createLinearGradient(m.x,m.y,tx,ty);g.addColorStop(0,rgba([255,250,225],m.life));g.addColorStop(1,'rgba(255,250,225,0)');
@@ -811,10 +824,12 @@ function renderPotions(){renderBag();const n=Object.keys(POTIONS).reduce((a,k)=>
 const magic=document.getElementById('magic'),PEMO={cat:'🐈‍⬛',rabbit:'🐇',fox:'🦊',frog:'🐸',owl:'🦉'};
 function petPos(){const c=Math.cos(wrot),s=Math.sin(wrot),lx=-30*ws,ly=-4*ws;return[wx+lx*c-ly*s,wy+lx*s+ly*c]}
 function renderMagic(){const chip=(g,k,o,icon)=>`<button class="mchip" data-g="${g}" data-v="${k}" aria-pressed="${look[g]===k}">${icon}${o.name}</button>`;
+ document.getElementById('wishN').textContent=`🌠 ${wishes}장`;
+ document.getElementById('mWish').innerHTML=(wishes>0?Object.keys(MORPH).map(k=>`<button class="mchip" data-g="wish" data-v="${k}" aria-pressed="${!!morph&&morph.key===k}"><span>${PEMO[k]}</span>${MORPH[k]} 되기</button>`).join(''):'<p class="pnote">유성우 물약을 쓰면 가끔 반짝이는 소원별이 지나가. 톡 잡으면 소원권이 생겨.</p>')+(morph?'<button class="mchip" data-g="wish" data-v="off">✨ 원래 모습으로</button>':'');
  document.getElementById('mPet').innerHTML=Object.keys(PETS).filter(k=>friends[k]).map(k=>chip('pet',k,PETS[k],`<span>${PEMO[k]}</span>`)).join('');
  document.getElementById('mOutfit').innerHTML=Object.keys(OUTFITS).map(k=>chip('outfit',k,OUTFITS[k],`<i style="background:${OUTFITS[k].dot}"></i>`)).join('');
  document.getElementById('mBroom').innerHTML=Object.keys(BROOMS).map(k=>chip('broom',k,BROOMS[k],`<i style="background:${BROOMS[k].dot}"></i>`)).join('')}
-magic.addEventListener('click',ev=>{if(ev.target===magic){magic.hidden=true;return}const b=ev.target.closest('.mchip');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(look[g]===v){magic.hidden=true;return}
+magic.addEventListener('click',ev=>{if(ev.target===magic){magic.hidden=true;return}const b=ev.target.closest('.mchip');if(!b)return;const g=b.dataset.g,v=b.dataset.v;if(g==='wish'){wishMorph(v);return}if(look[g]===v){magic.hidden=true;return}
  magic.hidden=true;castMagic(()=>{look[g]=v;try{localStorage.setItem('hush-look',JSON.stringify(look))}catch(e){}
  const[px,py]=g==='pet'?petPos():[wx,wy-20*ws];burst(px,py,26,[[255,236,170],WHITE,[200,180,255]]);for(let i=0;i<8;i++)parts.push({x:px+(Math.random()-.5)*20,y:py+(Math.random()-.5)*16,vx:(Math.random()-.5)*40,vy:-10-Math.random()*20,life:1,dec:1.1,c:[255,255,255],r:5+Math.random()*5});
  chime('star');if(g==='pet'){catHappy=1.8;setTimeout(()=>petSound(false),250)}})});
