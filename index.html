@@ -49,7 +49,8 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .potions:empty{display:none}
 .bag{display:flex;gap:6px;padding:4px 6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);max-width:100%;overflow-x:auto}.bag[hidden]{display:none}
 .bagb{position:relative;width:44px;height:44px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.12);cursor:pointer;display:grid;place-items:center;transition:transform .15s}.bagb:active{transform:scale(.88)}
-.bagb i{width:15px;height:21px;border-radius:5px 5px 7px 7px;border:1.5px solid rgba(255,255,255,.75);box-shadow:0 0 10px currentColor}
+.bagb{background:color-mix(in srgb,currentColor 22%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 70%,transparent),0 0 12px color-mix(in srgb,currentColor 45%,transparent)}
+.bagb i{font-style:normal;font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 .bagb b{position:absolute;right:-1px;top:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#fff;color:#241c40;font-size:11px;line-height:18px;font-weight:700}
 .pchip{display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;min-height:44px;padding:0 14px 0 8px;cursor:pointer}
 .pchip i{width:16px;height:22px;border-radius:5px 5px 7px 7px;border:1.5px solid rgba(255,255,255,.7);display:inline-block;box-shadow:0 0 10px currentColor}
@@ -710,14 +711,14 @@ sndBtn.addEventListener('click',()=>{soundOn=!soundOn;try{if(soundOn&&!AC)startA
 
 /* ---------- sky potions ---------- */
 const POTIONS={
- meteor:{name:'유성우 물약',col:'#ffe48a',desc:'하늘에 별똥별이 우수수 쏟아져.',r:'★ ★ ★'},
- aurora:{name:'오로라 물약',col:'#7cf0c0',desc:'하늘에 오로라 커튼이 일렁여.',r:'★ ◐ 섞어서'},
- rainbow:{name:'무지개 물약',col:'#ffd6f2',desc:'커다란 무지개가 떠올라. 밤에도!',r:'☀ ☀ ☀'},
- sunset:{name:'노을 물약',col:'#ff9f7a',desc:'하늘이 잠시 노을빛으로 물들어.',r:'◐ ◐ ◐'},
- firefly:{name:'반딧불 물약',col:'#d6ff8c',desc:'반딧불이가 우르르 날아와.',r:'★ ◐ ☀ 하나씩'},
- candy:{name:'솜사탕 물약',col:'#ffb8d9',desc:'구름이 분홍 솜사탕처럼 물들어.',r:'☀ ◐ 섞어서'},
- bubble:{name:'몽글 물약',col:'#c8e6ff',desc:'비눗방울이 몽글몽글 떠올라.',r:'그 밖의 조합'},
- drunk:{name:'달빛 막걸리',col:'#f2ecdc',desc:'하루 끝에 한 잔… 한동안 알딸딸하게 흔들흔들 날아가.',r:'☀ → ◐ → ★ 순서대로',secret:1,dur:30}};
+ meteor:{emo:'🌠',name:'유성우 물약',col:'#ffe48a',desc:'하늘에 별똥별이 우수수 쏟아져.',r:'★ ★ ★'},
+ aurora:{emo:'🌌',name:'오로라 물약',col:'#7cf0c0',desc:'하늘에 오로라 커튼이 일렁여.',r:'★ ◐ 섞어서'},
+ rainbow:{emo:'🌈',name:'무지개 물약',col:'#ffd6f2',desc:'커다란 무지개가 떠올라. 밤에도!',r:'☀ ☀ ☀'},
+ sunset:{emo:'🌅',name:'노을 물약',col:'#ff9f7a',desc:'하늘이 잠시 노을빛으로 물들어.',r:'◐ ◐ ◐'},
+ firefly:{emo:'✨',name:'반딧불 물약',col:'#d6ff8c',desc:'반딧불이가 우르르 날아와.',r:'★ ◐ ☀ 하나씩'},
+ candy:{emo:'🍭',name:'솜사탕 물약',col:'#ffb8d9',desc:'구름이 분홍 솜사탕처럼 물들어.',r:'☀ ◐ 섞어서'},
+ bubble:{emo:'🫧',name:'몽글 물약',col:'#c8e6ff',desc:'비눗방울이 몽글몽글 떠올라.',r:'그 밖의 조합'},
+ drunk:{emo:'🍶',name:'달빛 막걸리',col:'#f2ecdc',desc:'하루 끝에 한 잔… 한동안 알딸딸하게 흔들흔들 날아가.',r:'☀ → ◐ → ★ 순서대로',secret:1,dur:30}};
 const ICON={star:'★',glow:'◐',sun:'☀'},ICOL={star:'#ffd76a',glow:'#ff9f8a',sun:'#fff3a8'};
 function recipe(a){if(a.join()==='sun,glow,star')return'drunk';const c={star:0,glow:0,sun:0};a.forEach(k=>c[k]++);
  if(c.star===3)return'meteor';if(c.sun===3)return'rainbow';if(c.glow===3)return'sunset';if(c.star&&c.glow&&c.sun)return'firefly';
@@ -783,7 +784,7 @@ document.getElementById('brewOpen').addEventListener('click',()=>{sel=[];renderB
 document.getElementById('brewClose').addEventListener('click',()=>{brew.hidden=true;renderShelf();shelf.hidden=false});
 brew.addEventListener('click',ev=>{if(ev.target===brew){brew.hidden=true;renderShelf();shelf.hidden=false}});
 document.getElementById('potions').addEventListener('click',ev=>{const b=ev.target.closest('.pchip');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);renderBag();shelf.hidden=true;usePotion(k)});
-function renderBag(){const bg=document.getElementById('bag'),ks=Object.keys(POTIONS).filter(k=>potions[k]>0);bg.hidden=!ks.length;bg.innerHTML=ks.map(k=>`<button class="bagb" data-k="${k}" style="color:${POTIONS[k].col}" aria-label="${POTIONS[k].name} 쓰기, ${Number(potions[k])}병 남음" title="${POTIONS[k].name}"><i style="background:${POTIONS[k].col}"></i><b>${Number(potions[k])}</b></button>`).join('')}
+function renderBag(){const bg=document.getElementById('bag'),ks=Object.keys(POTIONS).filter(k=>potions[k]>0);bg.hidden=!ks.length;bg.innerHTML=ks.map(k=>`<button class="bagb" data-k="${k}" style="color:${POTIONS[k].col}" aria-label="${POTIONS[k].name} 쓰기, ${Number(potions[k])}병 남음" title="${POTIONS[k].name}"><i aria-hidden="true">${POTIONS[k].emo}</i><b>${Number(potions[k])}</b></button>`).join('')}
 document.getElementById('bag').addEventListener('click',ev=>{const b=ev.target.closest('.bagb');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);renderBag();usePotion(k)});
 function renderPotions(){renderBag();document.getElementById('potions').innerHTML=Object.keys(POTIONS).filter(k=>potions[k]>0).map(k=>`<button class="pchip" data-k="${k}" style="color:${POTIONS[k].col}"><i style="background:${POTIONS[k].col}"></i><span style="color:var(--ink)">${POTIONS[k].name} ${Number(potions[k])} · 쓰기</span></button>`).join('')}
 
