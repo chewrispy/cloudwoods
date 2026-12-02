@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>구름의 숲</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a2553">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="구름의 숲">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&display=swap">
 <style>
 /* VOICE: tender, dreamy, wordless — a quiet place above the talking woods
@@ -927,4 +935,5 @@ shelf.addEventListener('click',ev=>{if(ev.target===shelf)closeShelf()});
 addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;if(!magic.hidden){magic.hidden=true;return}if(!result.hidden){result.hidden=true;return}if(!brew.hidden){brew.hidden=true;renderShelf();shelf.hidden=false;return}if(!shelf.hidden)closeShelf()});
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
