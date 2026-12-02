@@ -51,8 +51,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .bagb{position:relative;width:44px;height:44px;flex:none;border-radius:50%;border:0;background:rgba(255,255,255,.12);cursor:pointer;display:grid;place-items:center;transition:transform .15s}.bagb:active{transform:scale(.88)}
 .bagb{background:none}.bagb:hover{background:rgba(255,255,255,.12)}
 .bagb i{font-style:normal;font-size:22px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
-@media (max-width:480px){.bag{gap:0;padding:4px}.bagb{width:38px;height:38px}.bagb i{font-size:19px}.bagb b{font-size:10px;right:2px}}
 .bagb b{position:absolute;right:3px;bottom:2px;font-size:11px;line-height:1;font-weight:600;color:rgba(255,255,255,.85);text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.bagw{display:flex;padding:4px;border-radius:999px;background:var(--glass);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.bagw[hidden]{display:none}
+.bagw .bagb.on{background:rgba(255,255,255,.22)}
+.bag{position:absolute;left:50%;bottom:0;transform:translate(-50%,6px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100vw - 24px)}
+.bag.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+@media (max-width:480px){.bag{gap:0;padding:4px}.bagb{width:38px;height:38px}.bagb i{font-size:19px}.bagb b{font-size:10px;right:2px}}
+
 .pchip{display:flex;align-items:center;gap:8px;font:inherit;font-size:14px;color:inherit;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;min-height:44px;padding:0 14px 0 8px;cursor:pointer}
 .pchip i{width:16px;height:22px;border-radius:5px 5px 7px 7px;border:1.5px solid rgba(255,255,255,.7);display:inline-block;box-shadow:0 0 10px currentColor}
 .brew{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(10,8,30,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
@@ -100,9 +105,10 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </div>
 <div class="dock">
  <div class="hint" id="hint">지나가는 걸 톡 · 마녀는 한 바퀴 · 고양이는 ♡ · 병은 선반</div>
+ <div class="bag" id="bag" role="group" aria-label="물약 보따리"></div>
  <div class="row">
   <div class="seg" id="timeSeg"><button data-h="live" aria-pressed="true">지금</button><button data-h="5.7" aria-pressed="false">새벽</button><button data-h="12" aria-pressed="false">낮</button><button data-h="17.9" aria-pressed="false">노을</button><button data-h="22" aria-pressed="false">밤</button></div>
-  <div class="bag" id="bag" hidden aria-label="물약 보따리"></div><div class="seg"><button id="magicBtn">✦ 마법</button><button id="snd" aria-pressed="false">소리 켜기</button></div>
+  <div class="bagw" id="bagw" hidden><button class="bagb" id="bagT" aria-expanded="false" aria-controls="bag" aria-label="물약 보따리 열기"><i aria-hidden="true">🎒</i></button></div><div class="seg"><button id="magicBtn">✦ 마법</button><button id="snd" aria-pressed="false">소리 켜기</button></div>
  </div>
 </div>
 <div class="shelf" id="shelf" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="shelfT">
@@ -785,7 +791,10 @@ document.getElementById('brewOpen').addEventListener('click',()=>{sel=[];renderB
 document.getElementById('brewClose').addEventListener('click',()=>{brew.hidden=true;renderShelf();shelf.hidden=false});
 brew.addEventListener('click',ev=>{if(ev.target===brew){brew.hidden=true;renderShelf();shelf.hidden=false}});
 document.getElementById('potions').addEventListener('click',ev=>{const b=ev.target.closest('.pchip');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);renderBag();shelf.hidden=true;usePotion(k)});
-function renderBag(){const bg=document.getElementById('bag'),ks=Object.keys(POTIONS).filter(k=>potions[k]>0);bg.hidden=!ks.length;bg.innerHTML=ks.map(k=>`<button class="bagb" data-k="${k}" style="color:${POTIONS[k].col}" aria-label="${POTIONS[k].name} 쓰기, ${Number(potions[k])}병 남음" title="${POTIONS[k].name}"><i aria-hidden="true">${POTIONS[k].emo}</i><b>${Number(potions[k])}</b></button>`).join('')}
+let bagOpen=false;function placeBag(){const bg=document.getElementById('bag'),row=document.querySelector('.dock .row'),d=document.querySelector('.dock');bg.style.bottom=(d.getBoundingClientRect().bottom-row.getBoundingClientRect().top+10)+'px'}
+function setBag(o){bagOpen=o;if(o)document.getElementById('hint').style.opacity=0;const bg=document.getElementById('bag'),t=document.getElementById('bagT');if(o)placeBag();bg.classList.toggle('open',o);t.classList.toggle('on',o);t.setAttribute('aria-expanded',o);t.setAttribute('aria-label',o?'물약 보따리 닫기':'물약 보따리 열기')}
+document.getElementById('bagT').addEventListener('click',()=>setBag(!bagOpen));addEventListener('resize',()=>{if(bagOpen)placeBag()});
+function renderBag(){const bg=document.getElementById('bag'),ks=Object.keys(POTIONS).filter(k=>potions[k]>0);document.getElementById('bagw').hidden=!ks.length;if(!ks.length&&bagOpen)setBag(false);bg.innerHTML=ks.map(k=>`<button class="bagb" data-k="${k}" style="color:${POTIONS[k].col}" aria-label="${POTIONS[k].name} 쓰기, ${Number(potions[k])}병 남음" title="${POTIONS[k].name}"><i aria-hidden="true">${POTIONS[k].emo}</i><b>${Number(potions[k])}</b></button>`).join('')}
 document.getElementById('bag').addEventListener('click',ev=>{const b=ev.target.closest('.bagb');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);renderBag();usePotion(k)});
 function renderPotions(){renderBag();document.getElementById('potions').innerHTML=Object.keys(POTIONS).filter(k=>potions[k]>0).map(k=>`<button class="pchip" data-k="${k}" style="color:${POTIONS[k].col}"><i style="background:${POTIONS[k].col}"></i><span style="color:var(--ink)">${POTIONS[k].name} ${Number(potions[k])} · 쓰기</span></button>`).join('')}
 
