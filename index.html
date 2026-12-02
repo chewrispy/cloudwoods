@@ -615,6 +615,7 @@ cv.addEventListener('pointerup',endPress);cv.addEventListener('pointercancel',en
 function handleTap(x,y){
  if(!firstTap){firstTap=true;setTimeout(()=>document.getElementById('hint').style.opacity=0,2500)}
  for(const b of bubbles)if(b.frog&&Math.hypot(x-b.x,y-b.y)<b.r+12){bubbles.splice(bubbles.indexOf(b),1);burst(b.x,b.y,18,[[190,240,255],WHITE,[190,255,170]]);popSnd();if(!taming)taming={t0:T,x0:b.x,y0:b.y,key:'frog'};return}
+ {let hit=null,hd=1e9;for(const b of bubbles)if(!b.frog){const d=Math.hypot(x-b.x,y-b.y);if(d<b.r+14&&d<hd){hd=d;hit=b}}if(hit){bubbles.splice(bubbles.indexOf(hit),1);bubPop(hit);return}}
  if(night>.4){const mx=W*.8,my=H*.17,r=20*Math.max(U,.8);if(Math.hypot(x-mx,y-my)<r*1.9){burst(mx,my,10,[[255,246,210],WHITE]);moonThud();
   if(!friends.rabbit&&!taming){moonLove++;if(moonLove>=3){moonLove=0;taming={t0:T,x0:mx,y0:my,key:'rabbit'}}}return}}
  {const c=Math.cos(wrot),s=Math.sin(wrot),lx=-30*ws,ly=-4*ws,cx=wx+lx*c-ly*s,cy=wy+lx*s+ly*c;
