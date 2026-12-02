@@ -361,9 +361,10 @@ function petEars(PT,x,y){const f=PT.fur,L=!(DOT&&['cat','fox','rabbit','squirrel
  else if(PT.ears==='hedgehog'){for(const m of[-1,1]){circPath(x+m*3.4,y-5,1.7,48+m);paint(mixHex(f,.12))}}
  else if(PT.ears==='rabbit'){for(const m of MS){ellPath(x+m*2.4,y-10,1.9,6.5,m*.15,44+m);paint(f);ctx.fillStyle=PT.inner;ctx.beginPath();ctx.ellipse(x+m*2.4,y-10,.8,4.6,m*.15,0,7);ctx.fill()}}}
 function frontEar(PT,x,y){const f=PT.fur,E=PT.ears;
- const path=E==='cat'?()=>polyPath([[x-5.5,y-2],[x-4.5,y-10],[x-1,y-4]]):E==='fox'?()=>polyPath([[x-5.8,y-2],[x-5.5,y-12.5],[x-.6,y-4.5]]):E==='rabbit'?()=>ellPath(x-2.4,y-10,1.9,6.5,-.15,43):E==='squirrel'?()=>ellPath(x-3.6,y-6.4,1.9,3,-.25,45):null;if(!path)return;
+ const sk=(pts)=>{const q=(p,k)=>[x+(p[0]-x)*k,y+(p[1]-y)*k],A=pts[0],B=pts[pts.length-1];return[q(A,.55)].concat(pts,[q(B,.55)])};
+ const path=E==='cat'?()=>polyPath(sk([[x-5.5,y-2],[x-4.5,y-10],[x-1,y-4]])):E==='fox'?()=>polyPath(sk([[x-5.8,y-2],[x-5.5,y-12.5],[x-.6,y-4.5]])):E==='rabbit'?()=>ellPath(x-2.4,y-10,1.9,6.5,-.15,43):E==='squirrel'?()=>ellPath(x-3.6,y-6.4,1.9,3,-.25,45):null;if(!path)return;
  path();paint(f);
- ctx.save();ctx.beginPath();ctx.arc(x,y,5.0,0,7);ctx.clip();path();ctx.fillStyle=f;ctx.fill();ctx.strokeStyle=f;ctx.lineWidth=2.6;ctx.stroke();ctx.restore();
+ ctx.save();ctx.beginPath();ctx.arc(x,y,5.08,0,7);ctx.clip();path();ctx.fillStyle=f;ctx.fill();ctx.strokeStyle=f;ctx.lineWidth=2.6;ctx.stroke();ctx.restore();
  if(E==='fox'){ctx.fillStyle='#3a2014';ctx.beginPath();ctx.moveTo(x-5.6,y-12.5);ctx.lineTo(x-4.6,y-9.5);ctx.lineTo(x-6,y-9.8);ctx.fill()}
  else if(E==='rabbit'){ctx.fillStyle=PT.inner;ctx.beginPath();ctx.ellipse(x-2.4,y-10,.8,4.6,-.15,0,7);ctx.fill()}
  else if(E==='squirrel'){ctx.strokeStyle=f;ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(x-3.8,y-9);ctx.lineTo(x-4.4,y-11);ctx.stroke()}}
