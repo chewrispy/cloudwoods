@@ -233,6 +233,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
          :{dress:'#2b2254',cape:'#6e2650',hat:'#221a46',face:'#f2dacb',stick:'#6e4a33',bris:'#c99a52',star:'#ffe28a'};
  if(!d)Object.assign(P,OUTFITS[look.outfit].c,BROOMS[look.broom].c);
  ctx.save();ctx.translate(wx,wy);ctx.rotate(wrot);ctx.scale(ws,ws);ctx.lineJoin=ctx.lineCap='round';
+ GRIP=ride?(ride.key==='umbrella'&&morph?[-27,43]:RGRIP[ride.key]):GRIP0;
  if(morph&&ride&&ride.key==='umbrella'){UA=Math.sin(T*1.5)*.17+Math.sin(T*3.3)*.05;slA=Math.max(0,UA)*.9;slP=Math.min(0,UA)*.9;ctx.translate(8,43);ctx.rotate(UA);ctx.translate(-8,-43);
   if(Math.abs(UA)>.18&&T>umSlip+2.2){umSlip=T;labels.push({t:'💦',x:wx+(UA>0?44:-22)*ws,y:wy-14*ws,life:1.2,s:13})}}
  if(!d)glow(0,-20,95,GLOWC,.2);
@@ -446,7 +447,7 @@ function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.
  ctx.fillStyle=fur;ctx.beginPath();ctx.arc(3,8.5,2,0,7);ctx.arc(7,8,2,0,7);ctx.fill();
  ctx.restore()}
 let catHappy=0,catA=-1,meowed=false,DOT=false;
-const GRIP=[-32,9.5];
+const GRIP0=[-32,9.5],RGRIP={cloud:[-46,17],cup:[-37,0],moon:[-32,15],boat:[-40,2.5],umbrella:[-23,-87]};let GRIP=GRIP0;
 const C0=1.4,CD=1.8,OVER=C0+CD*.6,CEND=C0+CD;
 const climbK=()=>clamp((catA-C0)/CD,0,1);
 function stair(p){const n=3,i=Math.min(n-1,Math.floor(p*n)),f=p*n-i,e=f<.55?(1-Math.cos(f/.55*Math.PI))/2:1;return Math.min(1,(i+e)/n)}
