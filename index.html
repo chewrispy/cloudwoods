@@ -803,7 +803,7 @@ const loadJ=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k
 const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const potions=loadJ('hush-potions',{}),found=loadJ('hush-recipes',{});
 let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,sink=null,witchZone=null,seaY=0;const meteors=[],bubbles=[],pops=[],dust=[];let wishStar=null,morph=null,wishes=0;try{wishes=Number(localStorage.getItem('hush-wish'))||0}catch(e){}const saveWish=()=>{try{localStorage.setItem('hush-wish',wishes)}catch(e){}};
-const MSZ={hedgehog:1.3,frog:1.35,squirrel:1.35},MBOT={owl:3.4};
+const MSZ={hedgehog:1.3,frog:1.05,squirrel:1.35},MBOT={owl:3.4};
 const MORPH={cat:'고양이',rabbit:'토끼',frog:'개구리',owl:'부엉이',fox:'여우',penguin:'펭귄',squirrel:'다람쥐',hedgehog:'고슴도치'};
 const RIDES={cloud:{name:'구름',emo:'☁️'},cup:{name:'찻잔',emo:'☕'},moon:{name:'초승달',emo:'🌙'},boat:{name:'종이배',emo:'⛵'},umbrella:{name:'우산',emo:'☂️'}};
 let ride=null,rideWishes=0;try{rideWishes=Number(localStorage.getItem('hush-wish-ride'))||0}catch(e){}const saveRideWish=()=>{try{localStorage.setItem('hush-wish-ride',rideWishes)}catch(e){}};
