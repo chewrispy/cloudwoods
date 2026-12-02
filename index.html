@@ -681,6 +681,8 @@ function petSound(scared){if(!AC||!soundOn)return;const t=AC.currentTime;
   bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=2;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.14,st+.02);g.gain.exponentialRampToValueAtTime(.0001,st+.2);o.connect(bp);bp.connect(g);g.connect(master);o.start(st);o.stop(st+.22)}return}
  mkFrog(AC,master,t,scared,.18)}
 function moonThud(){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(60,t+.15);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(master);o.start(t);o.stop(t+.27)}
+let popAt=-9;function bubPop(b){pops.push({x:b.x,y:b.y,r:b.r,t:0});burst(b.x,b.y,6+Math.round(b.r/3),[[200,235,255],[255,255,255],[255,215,240]]);if(T-popAt>.07){popAt=T;softPop(b.r)}}
+function softPop(r){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=1500-r*28+Math.random()*200;o.type='sine';o.frequency.setValueAtTime(f*.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.08)}
 function popSnd(){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(1400,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1)}
 function twinkle(){if(!AC||!soundOn)return;const t=AC.currentTime,n=[1318.5,1568,1760,2093,2349][Math.random()*5|0],o=AC.createOscillator(),g=AC.createGain();o.frequency.value=n;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+.55)}
 function hoot(){if(AC&&soundOn)mkHoot(AC,master,AC.currentTime,.1)}
@@ -718,7 +720,7 @@ function recipe(a){if(a.join()==='sun,glow,star')return'drunk';const c={star:0,g
 const loadJ=(k,d)=>{try{return Object.assign(d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return d}};
 const saveJ=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const potions=loadJ('hush-potions',{}),found=loadJ('hush-recipes',{});
-let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,sink=null,witchZone=null,seaY=0;const meteors=[],bubbles=[];
+let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,sink=null,witchZone=null,seaY=0;const meteors=[],bubbles=[],pops=[];
 let lvFrom=0,lvTo=0,lvT0=0,lvDur=7;
 function drunkDesc(){if(fall)return 1;if(!fx||fx.type!=='drunk')return 0;const k=clamp((T-lvT0)/lvDur,0,1),e=k*k*(3-2*k),b=clamp((fx.until-T)/4,0,1);return Math.min(lvFrom+(lvTo-lvFrom)*e,b)}
 function fxK(){if(!fx)return 0;const a=clamp((T-fx.t0)/2.5,0,1),b=clamp((fx.until-T)/3,0,1);if(T>fx.until){fx=null;return 0}return Math.min(a,b)}
@@ -748,9 +750,12 @@ function drawFxFront(dt){if(fx&&fx.type==='bubble'&&Math.random()<dt*6*fxk)bubbl
  if(fx&&fx.type==='bubble'&&!friends.frog&&!taming&&T-fx.t0>3&&!bubbles.some(b=>b.frog)&&Math.random()<dt/4)bubbles.push({x:W*(.25+Math.random()*.5),y:H+30,r:26*Math.max(U,.9),v:34,ph:Math.random()*6,frog:1});
  if(fx&&fx.type==='firefly'&&Math.random()<dt*.6*fxk)addFlies(W+40);
  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=b.v*dt;b.x+=Math.sin(T*1.5+b.ph)*.5;if(b.y<-40){bubbles.splice(i,1);continue}
+  if(!b.frog&&!fall&&!sink){const dx=(b.x-wx)/(52*ws+b.r),dy=(b.y-(wy-8*ws))/(34*ws+b.r);if(dx*dx+dy*dy<1){bubbles.splice(i,1);bubPop(b);continue}}
   ctx.strokeStyle=`hsla(${(T*60+b.ph*60)%360},90%,85%,.75)`;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();
   if(b.frog){ctx.save();ctx.translate(b.x,b.y+3);ctx.scale(b.r/16,b.r/16);ctx.rotate(Math.sin(T*2)*.15);drawCat('frog',true);ctx.restore()}
-  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.18,0,7);ctx.fill()}}
+  ctx.fillStyle='rgba(255,255,255,.8)';ctx.beginPath();ctx.arc(b.x-b.r*.35,b.y-b.r*.35,b.r*.18,0,7);ctx.fill()}
+ for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt*4;if(p.t>=1){pops.splice(i,1);continue}
+  ctx.strokeStyle=`rgba(230,245,255,${.7*(1-p.t)})`;ctx.lineWidth=1.2;ctx.setLineDash([3,4]);ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1+p.t*.7),0,7);ctx.stroke();ctx.setLineDash([])}}
 let sel=[];const brew=document.getElementById('brew'),result=document.getElementById('result'),cauldron=document.getElementById('cauldron');
 function liqCol(){if(!sel.length)return'#4b3d7a';const c=sel.map(k=>hex(ICOL[k])).reduce((a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]).map(v=>v/sel.length);return rgba(c)}
 function renderBrew(){const used={star:0,glow:0,sun:0};sel.forEach(k=>used[k]++);
