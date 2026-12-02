@@ -447,7 +447,7 @@ function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.
  ctx.fillStyle=fur;ctx.beginPath();ctx.arc(3,8.5,2,0,7);ctx.arc(7,8,2,0,7);ctx.fill();
  ctx.restore()}
 let catHappy=0,catA=-1,meowed=false,DOT=false;
-const RDX={boat:14,cup:7},PDX={boat:-9,cup:11},GRIP0=[-32,9.5],RGRIP={cloud:[-46,17],cup:[-44,0],moon:[-15,10],boat:[-72,-4],umbrella:[-23,-87]};let GRIP=GRIP0;
+const RDX={boat:14,cup:7},PDX={boat:-9,cup:11},GRIP0=[-32,9.5],RGRIP={cloud:[-44,23],cup:[-44,0],moon:[-15,10],boat:[-72,-4],umbrella:[-23,-87]};let GRIP=GRIP0;
 const C0=1.4,CD=1.8,OVER=C0+CD*.6,CEND=C0+CD;
 const climbK=()=>clamp((catA-C0)/CD,0,1);
 function stair(p){const n=3,i=Math.min(n-1,Math.floor(p*n)),f=p*n-i,e=f<.55?(1-Math.cos(f/.55*Math.PI))/2:1;return Math.min(1,(i+e)/n)}
@@ -658,7 +658,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  // witch
  if(catHappy>0)catHappy-=dt;
  if(cast){const p=(T-cast.t0)/cast.dur;if(!cast.done&&p>=(cast.at||.62)){cast.done=true;if(cast.tip){flashes.push({x:cast.tip[0],y:cast.tip[1],t0:T});burst(cast.tip[0],cast.tip[1],12,[[255,240,180],WHITE])}cast.apply()}if(p>=1)cast=null}
- if(catA>=0){const pa=catA;catA+=dt;const c=Math.cos(wrot),s=Math.sin(wrot),lx=GRIP[0]*ws,ly=GRIP[1]*ws,gx=wx+lx*c-ly*s,gy=wy+lx*s+ly*c;
+ if(catA>=0){const pa=catA;catA+=dt;const c=Math.cos(wrot),s=Math.sin(wrot),lx=(GRIP[0]+((ride&&RDX[ride.key])||0))*ws,ly=GRIP[1]*ws,gx=wx+lx*c-ly*s,gy=wy+lx*s+ly*c;
   if(!meowed&&catA>.28){meowed=true;labels.push({t:{cat:'🙀',rabbit:'🐰',fox:'🦊',frog:'🐸',owl:'🦉'}[look.pet]+'!!',x:gx-34*ws,y:gy+30*ws,life:1.5,s:15});petSound(true)}
   if(look.pet!=='owl'&&pa<C0+.05&&catA>=C0+.05)labels.push({t:'💦',x:gx-20*ws,y:gy+6*ws,life:1.3,s:13});
   if(catA>CEND+.3)catA=-1}
