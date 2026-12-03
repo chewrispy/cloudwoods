@@ -242,6 +242,7 @@ function makePuffs(n){const a=[];for(let i=0;i<n;i++){const u=i/(n-1)-.5;a.push(
 function addCloud(x,z,y){z=z||(Math.random()<.12?1.05+Math.random()*.2:.22+Math.random()*.8);ents.push({k:'cloud',id:uid++,x,y:y??H*(.06+Math.random()*.86),z,size:(34+Math.random()*30)*Math.pow(z,1.5)*Math.max(U,.7)*1.3,puffs:makePuffs(5+(Math.random()*4|0))})}
 function addItem(x){const n=nightAt(dispH),g=glowAt(dispH);const k=g>.25&&Math.random()<.7?'glow':n>.5?'star':n<.2?'sun':Math.random()<.5?'star':'sun';ents.push({k,id:uid++,x,y:rangeY(),z:.8+Math.random()*.2,ph:Math.random()*6})}
 function addFlies(x){const cy=rangeY();for(let i=0;i<5;i++)ents.push({k:'fly',id:uid++,x:x+Math.random()*90,y:cy+(Math.random()-.5)*70,z:.75+Math.random()*.2,ph:Math.random()*6,talk:0})}
+function addBird(x){ents.push({k:'mejiro',id:uid++,x,y:rangeY()+30,z:.84,size:13*Math.max(U,.85),happy:0,puffs:makePuffs(5)})}
 function addOwl(x){ents.push({k:'owl',id:uid++,x,y:rangeY()+30,z:.84,size:17*Math.max(U,.85),happy:0,puffs:makePuffs(5)})}
 function addAnimal(x){const t=Object.keys(ANIMALS);ents.push({k:'animal',type:t[Math.random()*t.length|0],id:uid++,x,y:H*(.18+Math.random()*.45),z:.7+Math.random()*.15,size:42*Math.max(U,.75),hop:0})}
 function burst(x,y,n,cols){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=40+Math.random()*90;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-20,life:1,dec:1+Math.random(),c:cols[i%cols.length],r:1.5+Math.random()*2.5})}}
@@ -277,7 +278,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
   {const k2=ms/2.2,HX=6+(({owl:6,penguin:8,hedgehog:5}[morph.key]??13.2)-6)*k2,HY=mty+((({owl:-41,penguin:-41,hedgehog:-34,frog:-50}[morph.key]??-48)+15)*k2);lastHY=HY;ctx.save();ctx.translate(HX,HY);{const hs=MSZ[morph.key]?k2*1.05:Math.max(k2,.85);ctx.scale(hs,hs)}ctx.translate(-2,45);ctx.rotate(.12);polyPath(J([[-9,-45],[13,-45],[2,-60],[-17,-75+w1*.4]],11));paint(P.hat);ellPath(2,-45,25,3.8,0,12);paint(P.hat);starPath(0,-53,3.4,5,13);ctx.fillStyle=P.star;ctx.fill();ctx.restore()}
   {const PT=PETS[morph.key];if(['cat','fox','rabbit','squirrel'].includes(PT.ears)){ctx.save();ctx.translate(6,mty);ctx.scale(ms,ms);ctx.translate(-3,0);frontEar(PT,6.5,-8);ctx.restore()}}
   if(UM)ctx.restore();
-  if(cast)cast.tip=[wx,wy-40*ws];if(ride)rideFront(ride.key,true);if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}ctx.restore();return}
+  if(cast)cast.tip=[wx,wy-40*ws];if(ride)rideFront(ride.key,true);if(catA>=.2&&catA<OVER){if(look.pet==='owl'||look.pet==='mejiro')drawOwlFly();else drawCatHang()}ctx.restore();return}
  const noLeg=ride&&(ride.key==='cup'||ride.key==='boat'),hang=ride&&ride.key==='umbrella';LEGHANG=hang;const L=(a,b)=>a+(b-a)*REACH;if(!noLeg){if(UFLIP){LEGHANG=REACH;drawLeg(L(2,1),5,L(14,1.5),L(-7,15),L(8,2),L(3,25),true,P)}else if(hang){const sw=Math.sin(T*1.4)*1.2;drawLeg(1,5,1.5+sw*.4,15,2+sw,25,true,P)}else drawLeg(2,5,13,10,9,21,true,P)}
  smoothPath(J([[-5,-31],[7,-31],[17,3],[2,9],[-22,8]],4));paint(P.dress);
  if(!noLeg){if(UFLIP)drawLeg(6,5,L(19,7),L(-5,15.5),L(12,8),L(5,26),false,P);else if(hang){const sw=Math.sin(T*1.4+.8)*1.2;drawLeg(6,5,7+sw*.4,15.5,8+sw,26,false,P)}else drawLeg(6,5,18,10,15,22,false,P)}LEGHANG=false;
@@ -314,7 +315,7 @@ function drawWitch(){const d=mode==='doodle',w1=Math.sin(T*5)*3,w2=Math.sin(T*5+
  if(UFLIP){if(!cast){const dy=LOOPDY/ws*.35,qx=16-5,qy=-54.2-dy+12,c=Math.cos(LOOPA),sn=Math.sin(LOOPA),Hx=5+qx*c-qy*sn,Hy=-12+qx*sn+qy*c,hx=15+(Hx-15)*REACH,hy=-6+(Hy+6)*REACH;
   ctx.strokeStyle=P.dress;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(9,-27);ctx.quadraticCurveTo(15+3*REACH,-16-22*REACH,hx,hy);ctx.stroke();circPath(hx,hy,2.8,9);paint(P.face,1.6)}ctx.restore()}
  if(ride)rideFront(ride.key,false);
- if(catA>=.2&&catA<OVER){if(look.pet==='owl')drawOwlFly();else drawCatHang()}
+ if(catA>=.2&&catA<OVER){if(look.pet==='owl'||look.pet==='mejiro')drawOwlFly();else drawCatHang()}
  ctx.restore()}
 function rideBack(k){const t=T;
  if(k==='umbrella'&&morph){const cx=8,R=36,cy=7+R,sw2=0;ctx.save();ctx.translate(cx,cy);ctx.rotate(sw2);ctx.translate(-cx,-cy);
@@ -376,6 +377,7 @@ const PETS={
  rabbit:{name:L('아기 토끼','Baby bunny'),fur:'#f1ece4',eye:'#2a1e2a',ears:'rabbit',tail:'puff',inner:'#f6b7c8'},
  frog:{name:L('개구리','Frog'),fur:'#7cc35a',eye:'#1a2a10',ears:'frog',tail:'none'},
  owl:{name:L('아기 부엉이','Baby owl'),fur:'#7a6a8e',eye:'#2a2244',ears:'owl',tail:'none',belly:'#b9adcc'},
+ mejiro:{name:L('동박새','White-eye'),fur:'#9cbf3b',eye:'#1b1430',ears:'mejiro',tail:'none'},
  fox:{name:L('여우','Fox'),fur:'#e5874a',eye:'#2a1a10',ears:'fox',tail:'fox',tip:'#fff6ea'},
  penguin:{name:L('펭귄','Penguin'),fur:'#2c3148',eye:'#111',ears:'penguin',tail:'none',belly:'#f7f5ee'},
  squirrel:{name:L('다람쥐','Squirrel'),fur:'#b8784c',eye:'#2a1a10',ears:'squirrel',tail:'squirrel',belly:'#f3dcc0'},
@@ -426,6 +428,16 @@ function drawTaming(){if(!taming)return;const key=taming.key||'owl',dur=key==='r
  ctx.save();ctx.translate(x,y);ctx.scale(ws*1.1,ws*1.1);if(key==='owl')owlBody(PETS.owl,false,Math.sin(T*26));else drawCat(key,true);ctx.restore();
  if(p>=1){taming=null;friends[key]=1;owlTamed=!!friends.owl;look.pet=key;try{localStorage.setItem('hush-friends2',JSON.stringify(friends));localStorage.setItem('hush-look',JSON.stringify(look))}catch(err){}
   burst(px,py,30,[[255,170,200],WHITE,[255,236,170]]);labels.push({t:'♡',x:px,y:py-24*ws,life:1.5});catHappy=1.8;petSound(false);chime('star')}}
+function mejiroBody(happy,flap){
+ polyPath([[-5.5,1.5],[-12.5,-.5],[-12,3.6]]);paint('#6f8f2a');
+ ctx.fillStyle='#e9a75a';ctx.fillRect(-.6,6.2,.9,2.2);ctx.fillRect(1.8,6.2,.9,2.2);
+ ellPath(0,0,7.6,6.8,0,93);paint('#9cbf3b');ctx.fillStyle='#f4f1df';ctx.beginPath();ctx.ellipse(1.2,3,4.8,3.4,0,0,7);ctx.fill();
+ ctx.fillStyle='#f2df46';ctx.beginPath();ctx.ellipse(4.3,-.6,2.6,2.1,.3,0,7);ctx.fill();
+ ctx.save();ctx.translate(-2,0);ctx.rotate(flap!=null?-.5+flap*.9:.25);ellPath(-1,.5,4.6,3,0,94);paint('#7f9f2e');ctx.restore();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(3.2,-2.6,2,0,7);ctx.fill();
+ if(happy){ctx.strokeStyle='#2a2244';ctx.lineWidth=.9;ctx.beginPath();ctx.arc(3.2,-2.2,1,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}else{ctx.fillStyle='#1b1430';ctx.beginPath();ctx.arc(3.4,-2.6,1.05,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(3.8,-3,.35,0,7);ctx.fill()}
+ ctx.fillStyle='#4a4a52';ctx.beginPath();ctx.moveTo(7,-1.8);ctx.lineTo(9.6,-1.2);ctx.lineTo(7,-.4);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(255,150,170,.45)';ctx.beginPath();ctx.ellipse(5.2,.6,1.2,.7,0,0,7);ctx.fill()}
 function owlBody(PT,blink,flap){const f=PT.fur;
  if(flap!=null){for(const m of[-1,1]){ctx.save();ctx.translate(m*5,-2);ctx.rotate(m*(-.6+flap*.9));ellPath(m*5,0,7,3,0,60+m);paint(f);ctx.restore()}}
  else for(const m of[-1,1]){ellPath(m*6,1,2.6,5.5,m*.25,62+m);paint(mixHex(f,.18))}
@@ -434,13 +446,14 @@ function owlBody(PT,blink,flap){const f=PT.fur;
  for(const ex of[-2.7,2.7]){if(DOT){ctx.fillStyle='#1b1430';ctx.beginPath();ctx.arc(ex,-4.2,.7,0,7);ctx.fill()}else if(blink){ctx.strokeStyle='#2a2244';ctx.lineWidth=1.1;ctx.beginPath();ctx.arc(ex,-4.2,1.6,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
   else{ctx.fillStyle='#fffbea';ctx.beginPath();ctx.arc(ex,-4.4,2.5,0,7);ctx.fill();ctx.fillStyle='#2a2244';ctx.beginPath();ctx.arc(ex+.2,-4.3,1.1,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex+.6,-4.9,.4,0,7);ctx.fill()}}
  ctx.fillStyle='#f0b45a';ctx.beginPath();ctx.moveTo(-1,-2.6);ctx.lineTo(1,-2.6);ctx.lineTo(0,-.8);ctx.closePath();ctx.fill()}
-function drawOwlFly(){const PT=PETS.owl,k=clamp((catA-.2)/(OVER-.2),0,1);
+function drawOwlFly(){const PT=PETS[look.pet]||PETS.owl,k=clamp((catA-.2)/(OVER-.2),0,1);
  ctx.save();ctx.translate(GRIP[0],GRIP[1]);ctx.rotate(-(UFLIP?wrot-LOOPA:wrot));ctx.translate(-8+Math.sin(k*Math.PI*2)*16,-24-Math.sin(k*Math.PI)*18);ctx.rotate(Math.sin(T*6)*.12);
- owlBody(PT,false,Math.sin(catA*26));ctx.restore()}
+ if(look.pet==='mejiro')mejiroBody(false,Math.sin(catA*28));else owlBody(PT,false,Math.sin(catA*26));ctx.restore()}
 function drawCat(key=look.pet,free=false){const PT=PETS[key],fur=PT.fur,sw=Math.sin(T*2.2)*(catHappy>0&&!free?7:3);let bob=free?0:Math.sin(T*1.7)*.6,tilt=0,legs=0;
  if(!free&&catA>=OVER&&catA<CEND){const q=(catA-OVER)/(CEND-OVER),e=q*q*(3-2*q);bob+=10*(1-e)+Math.sin(catA*36)*(1-e)*.8;tilt=-.6*(1-e);legs=1-e}
  else if(!free&&catA>=CEND)bob-=Math.sin(clamp((catA-CEND)/.25,0,1)*Math.PI)*3;
  if(PT.ears==='frog'&&catHappy>0)bob-=Math.abs(Math.sin(catHappy*9))*4;
+ if(PT.ears==='mejiro'){ctx.save();ctx.translate(free?0:-33,bob-.5);ctx.rotate(tilt*.3);mejiroBody(catHappy>0||(T+1.1)%4.3<.12,catHappy>0?Math.sin(T*22)*.5:null);ctx.restore();return}
  if(PT.ears==='hedgehog'){ctx.save();ctx.translate(free?0:-34,bob);
   ctx.fillStyle='#e9c9a0';ctx.beginPath();ctx.ellipse(1.5,8.6,1.6,1,0,0,7);ctx.ellipse(5.5,8.6,1.6,1,0,0,7);ctx.fill();
   ctx.fillStyle=PT.spine;ctx.beginPath();ctx.arc(0,0,8.6,0,7);ctx.fill();ctx.beginPath();for(let i=0;i<24;i++){const a=i/24*Math.PI*2+.1,j=Math.sin(i*2.7+T*1.6)*.5;if(Math.cos(a)>.55&&Math.sin(a)>-.35)continue;
@@ -523,6 +536,9 @@ function drawEnt(e){const d=mode==='doodle';
   blobs(A.parts.map(p=>[e.x-p[0]*s,y+p[1]*s,p[2]*s,p[3]*s,-(p[4]||0)]),e,false);
   const ex=e.x-A.eye[0]*s,ey=y+A.eye[1]*s,blink=(T+e.id)%4<.15;ctx.strokeStyle=ctx.fillStyle=d?INK:'#3d3566';
   if(blink||e.hop>0){ctx.lineWidth=2;ctx.beginPath();ctx.arc(ex,ey+1,3,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}else{ctx.beginPath();ctx.arc(ex,ey,2.6,0,7);ctx.fill()}return}
+ if(e.k==='mejiro'){const s=e.size,x=e.x,y=e.yy;blobs(puffList(e,s*1.1,x,y+s*.3),e,true);
+  ctx.save();ctx.translate(x,y-s*.62+(e.happy>0?-Math.abs(Math.sin(T*14))*s*.25:0));ctx.scale(s/8.5,s/8.5);mejiroBody(e.happy>0||(T+e.id)%4.4<.12,e.happy>0?Math.sin(T*24)*.5:null);ctx.restore();
+  if(!friends.mejiro&&e.love){ctx.font='13px "Gowun Batang"';ctx.textAlign='center';for(let i=0;i<3;i++){ctx.fillStyle=i<e.love?'#ff8fb1':'rgba(255,255,255,.45)';ctx.fillText(i<e.love?'♥':'♡',x+(i-1)*12,y-s*1.8)}}return}
  if(e.k==='owl'){const s=e.size,x=e.x,y=e.yy;blobs(puffList(e,s*1.1,x,y+s*.3),e,true);
   const body=d?'#a98b6b':'#6d5f86',belly=d?'#f1dcc0':'#a79bc0';
   polyPath(J([[x-s*.55,y-s*1.35],[x-s*.4,y-s*1.85],[x-s*.15,y-s*1.45]],e.id+1));paint(body);
@@ -676,7 +692,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(Math.random()<dt/18)addCloud(W+260,1.12,wy-10);
  if(Math.random()<dt/24)addAnimal(W+160);
  if(night>.5&&Math.random()<dt/9)addFlies(W+40);
- if(Math.random()<dt/(night>.5?28:45))addOwl(W+80);
+ if(night>.5){if(Math.random()<dt/28)addOwl(W+80)}else if(night<.35&&Math.random()<dt/34)addBird(W+80);
  if(flockAt&&T>flockAt){flockAt=0;addFlock()}
  if(night>.5&&Math.random()<dt/50)addFlock();else if(night<.3&&Math.random()<dt/60)addFlock();
  const day=night<.05&&glowAmt<.2;
@@ -686,14 +702,14 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  for(let i=ents.length-1;i>=0;i--){const e=ents[i];e.x-=55*e.z*U*sp*dt;let bob=e.k==='cloud'?0:Math.sin(T*1.6+(e.ph||e.id))*6;
   if(e.k==='fly'){e.x+=Math.cos(T*1.3+e.ph)*.4;bob=Math.sin(T*2+e.ph)*10;if(e.talk>0){e.talk-=dt;e.y-=18*dt}}
   if(e.k==='animal'&&e.hop>0){e.hop=Math.max(0,e.hop-dt*1.1);bob-=Math.sin((1-e.hop)*Math.PI)*e.size*.7}
-  if(e.k==='owl'&&e.happy>0)e.happy-=dt;
+  if((e.k==='owl'||e.k==='mejiro')&&e.happy>0)e.happy-=dt;
   e.yy=e.y+bob;if(e.x<-380)ents.splice(i,1)}
  // witch
  if(catHappy>0)catHappy-=dt;
  if(cast){const p=(T-cast.t0)/cast.dur;if(!cast.done&&p>=(cast.at||.62)){cast.done=true;if(cast.tip){flashes.push({x:cast.tip[0],y:cast.tip[1],t0:T});burst(cast.tip[0],cast.tip[1],12,[[255,240,180],WHITE])}cast.apply()}if(p>=1)cast=null}
  if(catA>=0){const pa=catA;catA+=dt;const c=Math.cos(wrot),s=Math.sin(wrot),lx=(GRIP[0]+((ride&&RDX[ride.key])||0))*ws,ly=GRIP[1]*ws,gx=wx+lx*c-ly*s,gy=wy+lx*s+ly*c;
-  if(!meowed&&catA>.28){meowed=true;labels.push({t:{cat:'🙀',rabbit:'🐰',fox:'🦊',frog:'🐸',owl:'🦉'}[look.pet]+'!!',x:gx-34*ws,y:gy+30*ws,life:1.5,s:15});petSound(true)}
-  if(look.pet!=='owl'&&pa<C0+.05&&catA>=C0+.05)labels.push({t:'💦',x:gx-20*ws,y:gy+6*ws,life:1.3,s:13});
+  if(!meowed&&catA>.28){meowed=true;labels.push({t:({cat:'🙀',rabbit:'🐰',fox:'🦊',frog:'🐸',owl:'🦉',mejiro:'🐦'}[look.pet]||'❗')+'!!',x:gx-34*ws,y:gy+30*ws,life:1.5,s:15});petSound(true)}
+  if(look.pet!=='owl'&&look.pet!=='mejiro'&&pa<C0+.05&&catA>=C0+.05)labels.push({t:'💦',x:gx-20*ws,y:gy+6*ws,life:1.3,s:13});
   if(catA>CEND+.3)catA=-1}
  let lp=0;if(loopP>=0){loopP+=dt/1.3;if(loopP>=1)loopP=-1;else lp=loopP}
  const ease=lp?(1-Math.cos(lp*Math.PI))/2:0;
@@ -730,7 +746,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
 ctx.setTransform(DPR,0,0,DPR,0,0);requestAnimationFrame(frame);
 
 /* ---------- input ---------- */
-const hitR=e=>e.k==='animal'?e.size*1.8:e.k==='owl'?e.size*1.6:e.k==='fly'?40:Math.max(32,11*U*2.6);
+const hitR=e=>e.k==='animal'?e.size*1.8:e.k==='owl'?e.size*1.6:e.k==='mejiro'?e.size*1.9:e.k==='fly'?40:Math.max(32,11*U*2.6);
 let press=null;
 cv.addEventListener('pointerdown',ev=>{press={x:ev.clientX,y:ev.clientY}});
 const endPress=ev=>{if(!press)return;const p0=press;press=null;if(ev.type==='pointerup'&&Math.hypot(ev.clientX-p0.x,ev.clientY-p0.y)<24)handleTap(p0.x,p0.y)};
@@ -752,6 +768,7 @@ function handleTap(x,y){
  if(NAMES[e.k]){ents.splice(ents.indexOf(e),1);burst(e.x,e.yy,16,[JAR[e.k],WHITE]);labels.push({t:NAMES[e.k],x:e.x,y:e.yy-18,life:1.4});
   const r=document.getElementById('j-'+e.k).getBoundingClientRect();flights.push({k:e.k,x0:e.x,y0:e.yy,tx:r.left+r.width/2,ty:r.top+r.height/2,p:0,c:JAR[e.k],ph:phase(dispH)});chime(e.k)}
  else if(e.k==='fly'){for(const f of ents)if(f.k==='fly'&&Math.hypot(f.x-e.x,f.yy-e.yy)<130)f.talk=2.4;burst(e.x,e.yy,8,[[214,255,140]]);chime('fly')}
+ else if(e.k==='mejiro'){e.happy=1.6;chirp();if(!friends.mejiro&&!taming){e.love=(e.love||0)+1;burst(e.x,e.yy-e.size,6,[[255,170,200],WHITE]);if(e.love>=3){ents.splice(ents.indexOf(e),1);taming={t0:T,x0:e.x,y0:e.yy-e.size*.8,key:'mejiro'}}}else labels.push({t:'♪',x:e.x+e.size,y:e.yy-e.size*1.6,life:1.4})}
  else if(e.k==='owl'){e.happy=1.6;hoot();if(!owlTamed&&!taming){e.love=(e.love||0)+1;burst(e.x,e.yy-e.size,6,[[255,170,200],WHITE]);if(e.love>=3){ents.splice(ents.indexOf(e),1);taming={t0:T,x0:e.x,y0:e.yy-e.size*.8,key:'owl'}}}else labels.push({t:'♪',x:e.x+e.size,y:e.yy-e.size*1.6,life:1.4})}
  else if(e.k==='animal'){if(e.hop<=0)e.hop=1;chime('animal');labels.push({t:'♡',x:e.x,y:e.yy-e.size,life:1.3});burst(e.x,e.yy-e.size*.5,8,[WHITE,[255,200,220]])}}
 function seg2(id,attr,fn){const g=document.getElementById(id);g.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
@@ -801,6 +818,7 @@ function mkFrog(ac,out,t,scared,vol=1){const notes=scared?[[0,640,980],[.13,700,
 function petSound(scared){if(!AC||!soundOn)return;const t=AC.currentTime;
  if(look.pet==='cat')return meow(0,scared?2:undefined);
  if(look.pet==='owl')return mkHoot(AC,master,t,scared?.12:.1);
+ if(look.pet==='mejiro')return mkChirp(AC,master,t,.07,scared?4:2);
  if(look.pet==='rabbit'){for(let i=0;i<(scared?3:2);i++){const o=AC.createOscillator(),g=AC.createGain(),st=t+i*.11;o.frequency.setValueAtTime(1700,st);o.frequency.exponentialRampToValueAtTime(scared?2900:2300,st+.06);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.05,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+.09);o.connect(g);g.connect(master);o.start(st);o.stop(st+.1)}return}
  if(look.pet==='fox'){for(let i=0;i<(scared?2:1);i++){const st=t+i*.22,o=AC.createOscillator(),bp=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(800,st);o.frequency.linearRampToValueAtTime(scared?1500:1250,st+.07);o.frequency.linearRampToValueAtTime(950,st+.18);
   bp.type='bandpass';bp.frequency.value=1600;bp.Q.value=2;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.14,st+.02);g.gain.exponentialRampToValueAtTime(.0001,st+.2);o.connect(bp);bp.connect(g);g.connect(master);o.start(st);o.stop(st+.22)}return}
@@ -814,6 +832,8 @@ let popAt=-9;function bubPop(b){pops.push({x:b.x,y:b.y,r:b.r,t:0});burst(b.x,b.y
 function softPop(r){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=1500-r*28+Math.random()*200;o.type='sine';o.frequency.setValueAtTime(f*.6,t);o.frequency.exponentialRampToValueAtTime(f,t+.03);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g);g.connect(master);o.start(t);o.stop(t+.08)}
 function popSnd(){if(!AC||!soundOn)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(600,t);o.frequency.exponentialRampToValueAtTime(1400,t+.05);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.08);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1)}
 function twinkle(){if(!AC||!soundOn)return;const t=AC.currentTime,n=[1318.5,1568,1760,2093,2349][Math.random()*5|0],o=AC.createOscillator(),g=AC.createGain();o.frequency.value=n;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.025,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+.55)}
+function mkChirp(ac,out,t,vol=.06,n=2){for(let i=0;i<n;i++){const st=t+i*.13,o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(3000,st);o.frequency.exponentialRampToValueAtTime(4300,st+.05);o.frequency.exponentialRampToValueAtTime(3400,st+.09);g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(vol,st+.01);g.gain.exponentialRampToValueAtTime(.0001,st+.1);o.connect(g);g.connect(out);o.start(st);o.stop(st+.11)}}
+function chirp(){if(AC&&soundOn)mkChirp(AC,master,AC.currentTime,.07,2+(Math.random()<.4?1:0))}
 function hoot(){if(AC&&soundOn)mkHoot(AC,master,AC.currentTime,.1)}
 function flockSound(bat){if(!AC||!soundOn)return;const t=AC.currentTime,sr=AC.sampleRate;
  // wing flaps: short bursts of filtered noise
@@ -930,7 +950,7 @@ document.getElementById('bag').addEventListener('click',ev=>{const b=ev.target.c
 function renderPotions(){renderBag();const n=Object.keys(POTIONS).reduce((a,k)=>a+(Number(potions[k])||0),0);document.getElementById('potions').innerHTML=n?(EN?`<p class="pnote">Your ${n} potion${n>1?'s are':' is'} in the <b>potion pouch</b> below.</p>`:`<p class="pnote">만든 물약 ${n}병은 아래 <b>물약 주머니</b>에 들어 있어.</p>`):''}
 
 /* ---------- magic ---------- */
-const magic=document.getElementById('magic'),PEMO={cat:'🐈‍⬛',rabbit:'🐇',fox:'🦊',frog:'🐸',owl:'🦉',penguin:'🐧',squirrel:'🐿️',hedgehog:'🦔'};
+const magic=document.getElementById('magic'),PEMO={cat:'🐈‍⬛',rabbit:'🐇',fox:'🦊',frog:'🐸',owl:'🦉',mejiro:'🐦',penguin:'🐧',squirrel:'🐿️',hedgehog:'🦔'};
 function petPos(){const c=Math.cos(wrot),s=Math.sin(wrot),lx=-30*ws,ly=-4*ws;return[wx+lx*c-ly*s,wy+lx*s+ly*c]}
 function renderMagic(){const chip=(g,k,o,icon)=>`<button class="mchip" data-g="${g}" data-v="${k}" aria-pressed="${look[g]===k}">${icon}${o.name}</button>`;
  {const sec=(t,n,body)=>`<p class="wsub">${t} <span class="wn">🌠 ${n}${L('장','')}</span></p>`+(n>0?`<div class="mrow">${body}</div>`:'');const mo=sec(L('내 모습','My form'),wishes,Object.keys(MORPH).map(k=>`<button class="mchip" data-g="wish" data-v="${k}" aria-pressed="${!!morph&&morph.key===k}"><span>${PEMO[k]}</span>${MORPH[k]}</button>`).join(''));const ri=sec(L('탈것','Ride'),rideWishes,Object.keys(RIDES).map(k=>`<button class="mchip" data-g="ride" data-v="${k}" aria-pressed="${!!ride&&ride.key===k}"><span>${RIDES[k].emo}</span>${RIDES[k].name}</button>`).join(''));document.getElementById('mWish').innerHTML=mo+ri+(wishes+rideWishes<1?'<p class="pnote">'+L('유성우 물약을 쓰면 가끔 반짝이는 소원별이 지나가. 분홍 별은 모습, 하늘빛 별은 탈것 소원이야.','During a meteor shower, a sparkling wish star sometimes drifts by. Pink stars grant a form wish, sky-blue stars a ride wish.')+'</p>':'')+(morph||ride?'<div class="mrow"><button class="mchip" data-g="wish" data-v="off">✨ '+L('원래대로','Back to normal')+'</button></div>':'')}
