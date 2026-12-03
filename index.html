@@ -102,13 +102,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .mchip span{font-size:17px;line-height:1}
 .tip{margin:18px 0 0;font-size:14px;opacity:.85;line-height:1.5}
 .close{margin-top:18px;width:100%;min-height:46px;font:inherit;font-size:16px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#241c40;cursor:pointer}
+.lang{margin-top:6px;min-height:28px;padding:0 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(20,16,40,.25);color:inherit;font:inherit;font-size:12px;letter-spacing:.05em;cursor:pointer;pointer-events:auto}
 .hint{font-size:14px;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.5);transition:opacity 1s;text-align:center}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="마녀가 빗자루를 타고 하늘을 유영하는 장면"></canvas>
 <div class="hud">
- <div class="title"><h1>구름의 숲</h1><p id="clock">Hush of the Skies</p></div>
+ <div class="title"><h1>구름의 숲</h1><p id="clock">Hush of the Skies</p><button id="langBtn" class="lang" aria-label="Switch to English">EN</button></div>
  <button class="jar" id="jarBtn" aria-label="모은 하늘 조각 선반 열기"><span id="j-star">★ <b>0</b></span><span id="j-glow">◐ <b>0</b></span><span id="j-sun">☀ <b>0</b></span></button>
 </div>
 <div class="dock">
@@ -159,6 +160,22 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
  <button class="close ghost" id="keep">주머니에 넣기</button>
 </div></div>
 <script>
+let LANG='ko';try{LANG=localStorage.getItem('hush-lang')||((navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en')}catch(e){LANG=(navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en'}
+const EN=LANG==='en',L=(k,e)=>EN?e:k;document.documentElement.lang=LANG;
+if(EN){const S=(q,t,a)=>{const e=document.querySelector(q);if(!e)return;if(a)e.setAttribute(a,t);else e.textContent=t};
+ document.title='Hush of the Skies';
+ S('#c','A witch drifting across the sky on her broom','aria-label');S('.title h1','Hush of the Skies');S('#clock','구름의 숲');
+ S('#jarBtn','Open the shelf of sky pieces','aria-label');S('#hint','Tap what drifts by · tap the witch to loop · the cat loves ♡ · jars go to the shelf');
+ S('#bag','Potion pouch','aria-label');S('#bagT','Open potion pouch','aria-label');
+ const tb=document.querySelectorAll('#timeSeg button');['Now','Dawn','Day','Dusk','Night'].forEach((t,i)=>{if(tb[i])tb[i].textContent=t});
+ S('#magicBtn','✦ Magic');S('#snd','Sound on');
+ S('#shelfT','Shelf of sky pieces');S('#shelf .sub','Pieces of sky you gathered while drifting. Put three in the cauldron to brew a sky potion.');
+ S('#brewOpen','Brew a potion');S('#shelfClose','Close');S('#brewT','Brew a sky potion');S('#brew .sub','Drop three pieces into the cauldron and give it a stir.');
+ S('#stir','Stir and brew');S('#brewClose','Close');S('#magicT',"The witch's magic");S('#magic .sub','Wave your wand to change things.');
+ const h3=document.querySelectorAll('#magic h3');['Wishes','Riding buddy','Outfit','Broom'].forEach((t,i)=>{if(h3[i])h3[i].textContent=t});
+ S('#langBtn','한국어');S('#langBtn','한국어로 보기','aria-label');S('#magicClose','Close');S('#useNow','Sprinkle in the sky');S('#keep','Put in the pouch')}
+document.getElementById('langBtn').addEventListener('click',()=>{try{localStorage.setItem('hush-lang',EN?'ko':'en')}catch(e){}location.reload()});
+const PHEN={'밤':'night','새벽':'dawn','아침':'morning','낮':'day','노을':'dusk','해질녘':'twilight'},phT=p=>EN?PHEN[p]||p:p;
 {
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1,U=1,ws=1;
@@ -188,7 +205,7 @@ const colAtY=(y,s)=>{const f=y/H;return f<.55?mix(s[0],s[1],f/.55):mix(s[1],s[2]
 let fmt=null;try{fmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}catch(e){}
 function seoulNow(){const d=new Date();if(!fmt)return[d.getHours(),d.getMinutes()];const p=fmt.formatToParts(d),g=t=>+p.find(x=>x.type===t).value;return[g('hour'),g('minute')]}
 let override=null,dispH=null,liveH=0,liveTxt='';
-function tickClock(){const[h,m]=seoulNow();liveH=h+m/60;liveTxt=`서울 ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`}
+function tickClock(){const[h,m]=seoulNow();liveH=h+m/60;liveTxt=`${L('서울','Seoul')} ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`}
 tickClock();setInterval(tickClock,15000);
 
 /* ---------- drawing helpers ---------- */
@@ -218,7 +235,7 @@ const ANIMALS={
  rabbit:{parts:[[0,0,1.1,.75],[1.05,-.55,.55,.5],[.8,-1.35,.16,.55,-.2],[1.2,-1.35,.16,.55,.25],[-1.05,-.1,.3,.3]],eye:[1.22,-.62]},
  whale:{parts:[[0,0,1.6,.75],[-1.55,-.2,.5,.3,.5],[-1.95,-.5,.38,.17,-.7],[-1.95,.1,.38,.17,.7],[.7,.35,.6,.3]],eye:[1.0,-.12]},
  sheep:{parts:[[-.6,-.1,.55,.5],[0,-.32,.62,.55],[.6,-.1,.55,.5],[0,.2,.95,.5],[1.18,-.05,.36,.3],[-.5,.68,.1,.3],[.5,.68,.1,.3]],eye:[1.26,-.12]}};
-const NAMES={star:'별 조각',glow:'노을빛',sun:'햇살 방울'};
+const NAMES={star:L('별 조각','Star shard'),glow:L('노을빛','Dusk glow'),sun:L('햇살 방울','Sun drop')};
 const ents=[],parts=[],labels=[];let uid=1;
 const rangeY=()=>90+Math.random()*Math.max(60,H-260);
 function makePuffs(n){const a=[];for(let i=0;i<n;i++){const u=i/(n-1)-.5;a.push({dx:u*2.4+(Math.random()-.5)*.3,dy:-Math.cos(u*Math.PI)*.55*Math.random()-.1,r:.45+Math.random()*.45,ph:Math.random()*6})}return a}
@@ -355,25 +372,25 @@ function drawHair(col){
  ctx.strokeStyle=rgba(mix(GLOWC,WHITE,.5),.5);ctx.lineWidth=.9;ctx.beginPath();
  for(let k=0;k<2;k++){const p=hairStrand(60-k*8,14+k*8,0,.7+k,6);ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<=10;i++)ctx.lineTo(p[i][0],p[i][1])}ctx.stroke()}
 const PETS={
- cat:{name:'검은 고양이',fur:'#141019',eye:'#ffd45e',ears:'cat',tail:'cat'},
- rabbit:{name:'아기 토끼',fur:'#f1ece4',eye:'#2a1e2a',ears:'rabbit',tail:'puff',inner:'#f6b7c8'},
- frog:{name:'개구리',fur:'#7cc35a',eye:'#1a2a10',ears:'frog',tail:'none'},
- owl:{name:'아기 부엉이',fur:'#7a6a8e',eye:'#2a2244',ears:'owl',tail:'none',belly:'#b9adcc'},
- fox:{name:'여우',fur:'#e5874a',eye:'#2a1a10',ears:'fox',tail:'fox',tip:'#fff6ea'},
- penguin:{name:'펭귄',fur:'#2c3148',eye:'#111',ears:'penguin',tail:'none',belly:'#f7f5ee'},
- squirrel:{name:'다람쥐',fur:'#b8784c',eye:'#2a1a10',ears:'squirrel',tail:'squirrel',belly:'#f3dcc0'},
- hedgehog:{name:'고슴도치',fur:'#ecd3b2',eye:'#2a1a10',ears:'hedgehog',tail:'none',spine:'#8a6448'}};
+ cat:{name:L('검은 고양이','Black cat'),fur:'#141019',eye:'#ffd45e',ears:'cat',tail:'cat'},
+ rabbit:{name:L('아기 토끼','Baby bunny'),fur:'#f1ece4',eye:'#2a1e2a',ears:'rabbit',tail:'puff',inner:'#f6b7c8'},
+ frog:{name:L('개구리','Frog'),fur:'#7cc35a',eye:'#1a2a10',ears:'frog',tail:'none'},
+ owl:{name:L('아기 부엉이','Baby owl'),fur:'#7a6a8e',eye:'#2a2244',ears:'owl',tail:'none',belly:'#b9adcc'},
+ fox:{name:L('여우','Fox'),fur:'#e5874a',eye:'#2a1a10',ears:'fox',tail:'fox',tip:'#fff6ea'},
+ penguin:{name:L('펭귄','Penguin'),fur:'#2c3148',eye:'#111',ears:'penguin',tail:'none',belly:'#f7f5ee'},
+ squirrel:{name:L('다람쥐','Squirrel'),fur:'#b8784c',eye:'#2a1a10',ears:'squirrel',tail:'squirrel',belly:'#f3dcc0'},
+ hedgehog:{name:L('고슴도치','Hedgehog'),fur:'#ecd3b2',eye:'#2a1a10',ears:'hedgehog',tail:'none',spine:'#8a6448'}};
 const OUTFITS={
- classic:{name:'보랏빛 마녀',dot:'#6e2650',c:{dress:'#2b2254',cape:'#6e2650',hat:'#221a46',sock:'#3a2b62',stripe:'#8f7cc8'}},
- night:{name:'밤하늘',dot:'#2c4a9a',c:{dress:'#1d2a5a',cape:'#2c4a9a',hat:'#141c3e',sock:'#24346a',stripe:'#ffd76a'}},
- blossom:{name:'벚꽃',dot:'#e57a9e',c:{dress:'#f0b3c6',cape:'#e57a9e',hat:'#b8507a',sock:'#fff3f6',stripe:'#f08ab0'}},
- forest:{name:'숲',dot:'#a8642c',c:{dress:'#2f5a3a',cape:'#a8642c',hat:'#23402a',sock:'#3e6a46',stripe:'#cfe0a0'}},
- glow:{name:'노을',dot:'#ff8a5a',c:{dress:'#6a2c48',cape:'#ff8a5a',hat:'#3e1a36',sock:'#5a2440',stripe:'#ffb070'}}};
+ classic:{name:L('보랏빛 마녀','Violet witch'),dot:'#6e2650',c:{dress:'#2b2254',cape:'#6e2650',hat:'#221a46',sock:'#3a2b62',stripe:'#8f7cc8'}},
+ night:{name:L('밤하늘','Night sky'),dot:'#2c4a9a',c:{dress:'#1d2a5a',cape:'#2c4a9a',hat:'#141c3e',sock:'#24346a',stripe:'#ffd76a'}},
+ blossom:{name:L('벚꽃','Cherry blossom'),dot:'#e57a9e',c:{dress:'#f0b3c6',cape:'#e57a9e',hat:'#b8507a',sock:'#fff3f6',stripe:'#f08ab0'}},
+ forest:{name:L('숲','Forest'),dot:'#a8642c',c:{dress:'#2f5a3a',cape:'#a8642c',hat:'#23402a',sock:'#3e6a46',stripe:'#cfe0a0'}},
+ glow:{name:L('노을','Sunset'),dot:'#ff8a5a',c:{dress:'#6a2c48',cape:'#ff8a5a',hat:'#3e1a36',sock:'#5a2440',stripe:'#ffb070'}}};
 const BROOMS={
- wood:{name:'나무 빗자루',dot:'#c99a52',c:{stick:'#6e4a33',bris:'#c99a52'}},
- silver:{name:'은빛 빗자루',dot:'#b9c8ea',c:{stick:'#cfd6e6',bris:'#9fb4e0'},trail:[200,220,255]},
- flower:{name:'꽃 빗자루',dot:'#f2a0c0',c:{stick:'#7a5a3a',bris:'#f2a0c0'},trail:[255,190,215]},
- star:{name:'별 빗자루',dot:'#ffd76a',c:{stick:'#e8b84a',bris:'#fff0b0'},trail:[255,226,120]}};
+ wood:{name:L('나무 빗자루','Wooden broom'),dot:'#c99a52',c:{stick:'#6e4a33',bris:'#c99a52'}},
+ silver:{name:L('은빛 빗자루','Silver broom'),dot:'#b9c8ea',c:{stick:'#cfd6e6',bris:'#9fb4e0'},trail:[200,220,255]},
+ flower:{name:L('꽃 빗자루','Flower broom'),dot:'#f2a0c0',c:{stick:'#7a5a3a',bris:'#f2a0c0'},trail:[255,190,215]},
+ star:{name:L('별 빗자루','Star broom'),dot:'#ffd76a',c:{stick:'#e8b84a',bris:'#fff0b0'},trail:[255,226,120]}};
 const look=Object.assign({pet:'cat',outfit:'classic',broom:'wood'},(()=>{try{return JSON.parse(localStorage.getItem('hush-look')||'{}')}catch(e){return{}}})());
 const friends={cat:1};try{Object.assign(friends,JSON.parse(localStorage.getItem('hush-friends2')||'{}'));friends.cat=1}catch(e){}
 let owlTamed=!!friends.owl;
@@ -651,7 +668,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
  if(fx&&fx.type==='sunset'&&fxk>0)CL_HI=mix(CL_HI,[255,206,128],fxk*.65);
  if(fx&&fx.type==='candy'&&fxk>0){CL_HI=mix(CL_HI,[255,224,240],fxk*.8);CL_BASE=mix(CL_BASE,[255,170,210],fxk*.75)}
  DFILL=rgba(mix(mix(WHITE,sky[2],.25),[120,124,175],night*.6));
- document.getElementById('clock').textContent=(override!=null?'미리보기':liveTxt)+' · '+phase(dispH);
+ document.getElementById('clock').textContent=(override!=null?L('미리보기','Preview'):liveTxt)+' · '+phT(phase(dispH));
  // spawn
  const sp=(reduce?.45:1),clouds=ents.filter(e=>e.k==='cloud').length;
  if(clouds<Math.min(18,Math.round(W/80)+5)&&Math.random()<dt*.7)addCloud(W+220);
@@ -813,18 +830,18 @@ function hiccup(){burst(wx+8*ws,wy-40*ws,4,[WHITE,[255,200,220]]);if(!AC||!sound
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(g);g.connect(master);o.start(t);o.stop(t+.14)}
 const sndBtn=document.getElementById('snd');
 sndBtn.addEventListener('click',()=>{soundOn=!soundOn;try{if(soundOn&&!AC)startAudio();if(AC){AC.resume&&AC.resume();master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(soundOn?.9:0,AC.currentTime,.4)}}catch(err){soundOn=false}
- sndBtn.textContent=soundOn?'소리 끄기':'소리 켜기';sndBtn.setAttribute('aria-pressed',soundOn?'true':'false')});
+ sndBtn.textContent=soundOn?L('소리 끄기','Sound off'):L('소리 켜기','Sound on');sndBtn.setAttribute('aria-pressed',soundOn?'true':'false')});
 
 /* ---------- sky potions ---------- */
 const POTIONS={
- meteor:{emo:'🌠',name:'유성우 물약',col:'#ffe48a',desc:'하늘에 별똥별이 우수수 쏟아져.',r:'★ ★ ★'},
- aurora:{emo:'🌌',name:'오로라 물약',col:'#7cf0c0',desc:'하늘에 오로라 커튼이 일렁여.',r:'★ ◐ 섞어서'},
- rainbow:{emo:'🌈',name:'무지개 물약',col:'#ffd6f2',desc:'커다란 무지개가 떠올라. 밤에도!',r:'☀ ☀ ☀'},
- sunset:{emo:'🌅',name:'노을 물약',col:'#ff9f7a',desc:'하늘이 잠시 노을빛으로 물들어.',r:'◐ ◐ ◐'},
- firefly:{emo:'✨',name:'반딧불 물약',col:'#d6ff8c',desc:'반딧불이가 우르르 날아와.',r:'★ ◐ ☀ 하나씩'},
- candy:{emo:'🍭',name:'솜사탕 물약',col:'#ffb8d9',desc:'구름이 분홍 솜사탕처럼 물들어.',r:'☀ ◐ 섞어서'},
- bubble:{emo:'🫧',name:'몽글 물약',col:'#c8e6ff',desc:'비눗방울이 몽글몽글 떠올라.',r:'그 밖의 조합'},
- drunk:{emo:'🍶',name:'달빛 막걸리',col:'#f2ecdc',desc:'하루 끝에 한 잔… 한동안 알딸딸하게 흔들흔들 날아가.',r:'☀ → ◐ → ★ 순서대로',secret:1,dur:30}};
+ meteor:{emo:'🌠',name:L('유성우 물약','Meteor potion'),col:'#ffe48a',desc:L('하늘에 별똥별이 우수수 쏟아져.',"Shooting stars shower down across the sky."),r:'★ ★ ★'},
+ aurora:{emo:'🌌',name:L('오로라 물약','Aurora potion'),col:'#7cf0c0',desc:L('하늘에 오로라 커튼이 일렁여.',"Curtains of aurora ripple through the sky."),r:L('★ ◐ 섞어서','★ ◐ mixed')},
+ rainbow:{emo:'🌈',name:L('무지개 물약','Rainbow potion'),col:'#ffd6f2',desc:L('커다란 무지개가 떠올라. 밤에도!',"A huge rainbow rises. Even at night!"),r:'☀ ☀ ☀'},
+ sunset:{emo:'🌅',name:L('노을 물약','Sunset potion'),col:'#ff9f7a',desc:L('하늘이 잠시 노을빛으로 물들어.',"The sky blushes with sunset for a while."),r:'◐ ◐ ◐'},
+ firefly:{emo:'✨',name:L('반딧불 물약','Firefly potion'),col:'#d6ff8c',desc:L('반딧불이가 우르르 날아와.',"A swarm of fireflies comes drifting in."),r:L('★ ◐ ☀ 하나씩','★ ◐ ☀ one each')},
+ candy:{emo:'🍭',name:L('솜사탕 물약','Cotton candy potion'),col:'#ffb8d9',desc:L('구름이 분홍 솜사탕처럼 물들어.',"The clouds turn pink like cotton candy."),r:L('☀ ◐ 섞어서','☀ ◐ mixed')},
+ bubble:{emo:'🫧',name:L('몽글 물약','Bubble potion'),col:'#c8e6ff',desc:L('비눗방울이 몽글몽글 떠올라.',"Soap bubbles float up, round and soft."),r:L('그 밖의 조합','any other mix')},
+ drunk:{emo:'🍶',name:L('달빛 막걸리','Moonlight makgeolli'),col:'#f2ecdc',desc:L('하루 끝에 한 잔… 한동안 알딸딸하게 흔들흔들 날아가.',"One cup at the end of the day… you'll float along, tipsy and wobbly, for a while."),r:L('☀ → ◐ → ★ 순서대로','☀ → ◐ → ★ in order'),secret:1,dur:30}};
 const ICON={star:'★',glow:'◐',sun:'☀'},ICOL={star:'#ffd76a',glow:'#ff9f8a',sun:'#fff3a8'};
 function recipe(a){if(a.join()==='sun,glow,star')return'drunk';const c={star:0,glow:0,sun:0};a.forEach(k=>c[k]++);
  if(c.star===3)return'meteor';if(c.sun===3)return'rainbow';if(c.glow===3)return'sunset';if(c.star&&c.glow&&c.sun)return'firefly';
@@ -836,19 +853,19 @@ let fx=null,fxk=0,hicT=0,hicAt=-9,cups=0,slipAt=-9,fall=null,sink=null,witchZone
 let UA=0,slA=0,slP=0,umSlip=-9;function umbT(){ctx.translate(8,43);ctx.rotate(slA);ctx.translate(-8,-43);ctx.translate(21,9.4+((morph&&{penguin:5}[morph.key])||0));ctx.rotate(.32);ctx.translate(-6,-4.8)}
 const RSINK={cloud:8,cup:11,boat:11,moon:4};let lastHY=-48;
 const MSZ={hedgehog:1.3,frog:1.05,squirrel:1.35},MBOT={owl:3.4};
-const MORPH={cat:'고양이',rabbit:'토끼',frog:'개구리',owl:'부엉이',fox:'여우',penguin:'펭귄',squirrel:'다람쥐',hedgehog:'고슴도치'};
-const RIDES={cloud:{name:'구름',emo:'☁️'},cup:{name:'찻잔',emo:'☕'},moon:{name:'초승달',emo:'🌙'},boat:{name:'종이배',emo:'⛵'},umbrella:{name:'우산',emo:'☂️'}};
+const MORPH=EN?{cat:'Cat',rabbit:'Bunny',frog:'Frog',owl:'Owl',fox:'Fox',penguin:'Penguin',squirrel:'Squirrel',hedgehog:'Hedgehog'}:{cat:'고양이',rabbit:'토끼',frog:'개구리',owl:'부엉이',fox:'여우',penguin:'펭귄',squirrel:'다람쥐',hedgehog:'고슴도치'};
+const RIDES={cloud:{name:L('구름','Cloud'),emo:'☁️'},cup:{name:L('찻잔','Teacup'),emo:'☕'},moon:{name:L('초승달','Crescent moon'),emo:'🌙'},boat:{name:L('종이배','Paper boat'),emo:'⛵'},umbrella:{name:L('우산','Umbrella'),emo:'☂️'}};
 let ride=null,rideWishes=0;try{rideWishes=Number(localStorage.getItem('hush-wish-ride'))||0}catch(e){}const saveRideWish=()=>{try{localStorage.setItem('hush-wish-ride',rideWishes)}catch(e){}};
 function wishRide(k){if(rideWishes<1)return;rideWishes--;saveRideWish();magic.hidden=true;castMagic(()=>{ride={key:k,until:T+60};poofAt(wx,wy);chime('star')})}
 function poofAt(px,py){burst(px,py,26,[[255,236,170],WHITE,[200,180,255]]);for(let i=0;i<10;i++)parts.push({x:px+(Math.random()-.5)*26,y:py+(Math.random()-.5)*20,vx:(Math.random()-.5)*50,vy:-10-Math.random()*24,life:1,dec:1.1,c:[255,255,255],r:6+Math.random()*6})}
-function catchWish(){const s=wishStar;wishStar=null;if(fx)fx.wished=1;if(s.ride){rideWishes++;saveRideWish()}else{wishes++;saveWish()}burst(s.x,s.y,30,[s.col,WHITE,s.col]);labels.push({t:s.ride?'🌠 탈것 소원 +1':'🌠 모습 소원 +1',x:s.x,y:s.y-28,life:2.2,s:16});chime('star')}
+function catchWish(){const s=wishStar;wishStar=null;if(fx)fx.wished=1;if(s.ride){rideWishes++;saveRideWish()}else{wishes++;saveWish()}burst(s.x,s.y,30,[s.col,WHITE,s.col]);labels.push({t:s.ride?L('🌠 탈것 소원 +1','🌠 Ride wish +1'):L('🌠 모습 소원 +1','🌠 Form wish +1'),x:s.x,y:s.y-28,life:2.2,s:16});chime('star')}
 function wishMorph(k){if(k==='off'){magic.hidden=true;if(morph)morph.until=T;if(ride)ride.until=T;return}if(wishes<1)return;wishes--;saveWish();magic.hidden=true;castMagic(()=>{morph={key:k,until:T+60};poofAt(wx,wy-20*ws);petSound(false)})}
 let lvFrom=0,lvTo=0,lvT0=0,lvDur=7;
 function drunkDesc(){if(fall)return 1;if(!fx||fx.type!=='drunk')return 0;const k=clamp((T-lvT0)/lvDur,0,1),e=k*k*(3-2*k),b=clamp((fx.until-T)/4,0,1);return Math.min(lvFrom+(lvTo-lvFrom)*e,b)}
 function fxK(){if(!fx)return 0;const a=clamp((T-fx.t0)/2.5,0,1),b=clamp((fx.until-T)/3,0,1);if(T>fx.until){fx=null;return 0}return Math.min(a,b)}
-function gurgle(){const o=document.createElement('div');o.id='dive';o.setAttribute('role','dialog');o.setAttribute('aria-label','물결의 숲으로');
+function gurgle(){const o=document.createElement('div');o.id='dive';o.setAttribute('role','dialog');o.setAttribute('aria-label',L('물결의 숲으로','To the Rippling Woods'));
  o.style.cssText='position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:#e8f2ff;font-family:"Gowun Batang",serif;background:linear-gradient(#16365f,#071530);opacity:0;transition:opacity 2.2s';
- o.innerHTML='<div style="font-size:26px;letter-spacing:.3em;opacity:.85">꼬르르르륵…</div><div style="font-size:15px;opacity:.75;line-height:1.7">속마음이 가라앉는 곳, 물결의 숲<br>아직 물결이 잔잔해지길 기다리는 중이에요</div><button id="diveBack" style="margin-top:10px;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#16365f;font:inherit;font-size:16px;cursor:pointer">다시 하늘로</button>';
+ o.innerHTML='<div style="font-size:26px;letter-spacing:.3em;opacity:.85">'+L('꼬르르르륵…','blub blub blub…')+'</div><div style="font-size:15px;opacity:.75;line-height:1.7">'+L('속마음이 가라앉는 곳, 물결의 숲<br>아직 물결이 잔잔해지길 기다리는 중이에요','The Rippling Woods, where hidden feelings sink<br>still waiting for the waves to settle')+'</div><button id="diveBack" style="margin-top:10px;min-height:46px;padding:0 22px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#16365f;font:inherit;font-size:16px;cursor:pointer">'+L('다시 하늘로','Back to the sky')+'</button>';
  for(let i=0;i<18;i++){const b=document.createElement('i');const r=4+Math.random()*12;b.style.cssText=`position:absolute;left:${Math.random()*100}%;bottom:-30px;width:${r}px;height:${r}px;border-radius:50%;border:1px solid rgba(220,240,255,.6);animation:rise ${4+Math.random()*5}s ${Math.random()*4}s linear infinite`;o.appendChild(b)}
  if(!document.getElementById('riseKf')){const st=document.createElement('style');st.id='riseKf';st.textContent='@keyframes rise{to{transform:translateY(-110vh)}}';document.head.appendChild(st)}
  document.body.appendChild(o);requestAnimationFrame(()=>o.style.opacity=1);
@@ -886,10 +903,10 @@ function drawFxFront(dt){if(fx&&fx.type==='bubble'&&Math.random()<dt*6*fxk)bubbl
 let sel=[];const brew=document.getElementById('brew'),result=document.getElementById('result'),cauldron=document.getElementById('cauldron');
 function liqCol(){if(!sel.length)return'#4b3d7a';const c=sel.map(k=>hex(ICOL[k])).reduce((a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]]).map(v=>v/sel.length);return rgba(c)}
 function renderBrew(){const used={star:0,glow:0,sun:0};sel.forEach(k=>used[k]++);
- document.getElementById('slots').innerHTML=[0,1,2].map(i=>sel[i]?`<button class="slot on" data-i="${i}" aria-label="${NAMES[sel[i]]} 빼기" style="color:${ICOL[sel[i]]}">${ICON[sel[i]]}</button>`:`<button class="slot" disabled aria-label="빈 자리"></button>`).join('');
- document.getElementById('ings').innerHTML=['star','glow','sun'].map(k=>{const left=(Number(jar[k])||0)-used[k];return`<button class="ing" data-k="${k}" ${left<=0||sel.length>=3?'disabled':''}><span style="color:${ICOL[k]}">${ICON[k]}</span>${NAMES[k]}<small>${Math.max(0,left)}개</small></button>`}).join('');
+ document.getElementById('slots').innerHTML=[0,1,2].map(i=>sel[i]?`<button class="slot on" data-i="${i}" aria-label="${L('빼기','Remove')} ${NAMES[sel[i]]}" style="color:${ICOL[sel[i]]}">${ICON[sel[i]]}</button>`:`<button class="slot" disabled aria-label="${L('빈 자리','Empty slot')}"></button>`).join('');
+ document.getElementById('ings').innerHTML=['star','glow','sun'].map(k=>{const left=(Number(jar[k])||0)-used[k];return`<button class="ing" data-k="${k}" ${left<=0||sel.length>=3?'disabled':''}><span style="color:${ICOL[k]}">${ICON[k]}</span>${NAMES[k]}<small>${Math.max(0,left)}${L('개','')}</small></button>`}).join('');
  document.getElementById('stir').disabled=sel.length<3;cauldron.style.setProperty('--liq',liqCol());
- document.getElementById('book').innerHTML=Object.keys(POTIONS).map(k=>found[k]?`<div><b style="color:${POTIONS[k].col}">${POTIONS[k].name}</b>${POTIONS[k].r}</div>`:POTIONS[k].secret?`<div><b>비밀 레시피</b>순서가 중요하대…</div>`:`<div><b>? ? ?</b>아직 몰라</div>`).join('')}
+ document.getElementById('book').innerHTML=Object.keys(POTIONS).map(k=>found[k]?`<div><b style="color:${POTIONS[k].col}">${POTIONS[k].name}</b>${POTIONS[k].r}</div>`:POTIONS[k].secret?`<div><b>${L('비밀 레시피','Secret recipe')}</b>${L('순서가 중요하대…','They say the order matters…')}</div>`:`<div><b>? ? ?</b>${L('아직 몰라','Not yet known')}</div>`).join('')}
 document.getElementById('ings').addEventListener('click',ev=>{const b=ev.target.closest('.ing');if(!b||b.disabled)return;sel.push(b.dataset.k);renderBrew()});
 document.getElementById('slots').addEventListener('click',ev=>{const b=ev.target.closest('.slot.on');if(!b)return;sel.splice(+b.dataset.i,1);renderBrew()});
 let made=null;
@@ -898,7 +915,7 @@ document.getElementById('stir').addEventListener('click',()=>{if(sel.length<3)re
   made=recipe(sel);found[made]=1;saveJ('hush-recipes',found);sel=[];renderBrew();
   const P2=POTIONS[made];document.getElementById('resT').textContent=P2.name;document.getElementById('resD').textContent=P2.desc;
   const f=document.getElementById('resFill');f.style.background=`linear-gradient(#fff,${P2.col})`;f.style.boxShadow=`0 0 24px ${P2.col}`;
-  document.getElementById('useNow').textContent=made==='drunk'?'한 잔 마시기':'하늘에 뿌리기';brew.hidden=true;result.hidden=false;chime('star');document.getElementById('useNow').focus()},1500)});
+  document.getElementById('useNow').textContent=made==='drunk'?L('한 잔 마시기','Take a sip'):L('하늘에 뿌리기','Sprinkle in the sky');brew.hidden=true;result.hidden=false;chime('star');document.getElementById('useNow').focus()},1500)});
 document.getElementById('useNow').addEventListener('click',()=>{result.hidden=true;shelf.hidden=true;if(made)usePotion(made);made=null});
 document.getElementById('keep').addEventListener('click',()=>{if(made){potions[made]=(potions[made]||0)+1;saveJ('hush-potions',potions)}made=null;result.hidden=true;renderShelf();shelf.hidden=false});
 document.getElementById('brewOpen').addEventListener('click',()=>{sel=[];renderBrew();shelf.hidden=true;brew.hidden=false;document.getElementById('brewClose').focus()});
@@ -906,17 +923,17 @@ document.getElementById('brewClose').addEventListener('click',()=>{brew.hidden=t
 brew.addEventListener('click',ev=>{if(ev.target===brew){brew.hidden=true;renderShelf();shelf.hidden=false}});
 document.getElementById('potions').addEventListener('click',ev=>{const b=ev.target.closest('.pchip');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);renderBag();shelf.hidden=true;usePotion(k)});
 let bagOpen=false;function placeBag(){const bg=document.getElementById('bag'),row=document.querySelector('.dock .row'),d=document.querySelector('.dock');bg.style.bottom=(d.getBoundingClientRect().bottom-row.getBoundingClientRect().top+10)+'px'}
-function setBag(o){bagOpen=o;if(o)document.getElementById('hint').style.opacity=0;const bg=document.getElementById('bag'),t=document.getElementById('bagT');if(o)placeBag();bg.classList.toggle('open',o);t.classList.toggle('on',o);t.setAttribute('aria-expanded',o);t.setAttribute('aria-label',o?'물약 보따리 닫기':'물약 보따리 열기')}
+function setBag(o){bagOpen=o;if(o)document.getElementById('hint').style.opacity=0;const bg=document.getElementById('bag'),t=document.getElementById('bagT');if(o)placeBag();bg.classList.toggle('open',o);t.classList.toggle('on',o);t.setAttribute('aria-expanded',o);t.setAttribute('aria-label',o?L('물약 보따리 닫기','Close potion pouch'):L('물약 보따리 열기','Open potion pouch'))}
 document.getElementById('bagT').addEventListener('click',()=>setBag(!bagOpen));addEventListener('resize',()=>{if(bagOpen)placeBag()});
-function renderBag(){const bg=document.getElementById('bag'),ks=Object.keys(POTIONS).filter(k=>potions[k]>0);document.getElementById('bagw').hidden=!ks.length;if(!ks.length&&bagOpen)setBag(false);bg.innerHTML=ks.map(k=>`<button class="bagb" data-k="${k}" style="color:${POTIONS[k].col}" aria-label="${POTIONS[k].name} 쓰기, ${Number(potions[k])}병 남음" title="${POTIONS[k].name}"><i aria-hidden="true">${POTIONS[k].emo}</i><b>${Number(potions[k])}</b></button>`).join('')}
+function renderBag(){const bg=document.getElementById('bag'),ks=Object.keys(POTIONS).filter(k=>potions[k]>0);document.getElementById('bagw').hidden=!ks.length;if(!ks.length&&bagOpen)setBag(false);bg.innerHTML=ks.map(k=>`<button class="bagb" data-k="${k}" style="color:${POTIONS[k].col}" aria-label="${EN?`Use ${POTIONS[k].name}, ${Number(potions[k])} left`:`${POTIONS[k].name} 쓰기, ${Number(potions[k])}병 남음`}" title="${POTIONS[k].name}"><i aria-hidden="true">${POTIONS[k].emo}</i><b>${Number(potions[k])}</b></button>`).join('')}
 document.getElementById('bag').addEventListener('click',ev=>{const b=ev.target.closest('.bagb');if(!b)return;const k=b.dataset.k;if(!potions[k])return;potions[k]--;saveJ('hush-potions',potions);renderBag();usePotion(k)});
-function renderPotions(){renderBag();const n=Object.keys(POTIONS).reduce((a,k)=>a+(Number(potions[k])||0),0);document.getElementById('potions').innerHTML=n?`<p class="pnote">만든 물약 ${n}병은 아래 <b>물약 주머니</b>에 들어 있어.</p>`:''}
+function renderPotions(){renderBag();const n=Object.keys(POTIONS).reduce((a,k)=>a+(Number(potions[k])||0),0);document.getElementById('potions').innerHTML=n?(EN?`<p class="pnote">Your ${n} potion${n>1?'s are':' is'} in the <b>potion pouch</b> below.</p>`:`<p class="pnote">만든 물약 ${n}병은 아래 <b>물약 주머니</b>에 들어 있어.</p>`):''}
 
 /* ---------- magic ---------- */
 const magic=document.getElementById('magic'),PEMO={cat:'🐈‍⬛',rabbit:'🐇',fox:'🦊',frog:'🐸',owl:'🦉',penguin:'🐧',squirrel:'🐿️',hedgehog:'🦔'};
 function petPos(){const c=Math.cos(wrot),s=Math.sin(wrot),lx=-30*ws,ly=-4*ws;return[wx+lx*c-ly*s,wy+lx*s+ly*c]}
 function renderMagic(){const chip=(g,k,o,icon)=>`<button class="mchip" data-g="${g}" data-v="${k}" aria-pressed="${look[g]===k}">${icon}${o.name}</button>`;
- {const sec=(t,n,body)=>`<p class="wsub">${t} <span class="wn">🌠 ${n}장</span></p>`+(n>0?`<div class="mrow">${body}</div>`:'');const mo=sec('내 모습',wishes,Object.keys(MORPH).map(k=>`<button class="mchip" data-g="wish" data-v="${k}" aria-pressed="${!!morph&&morph.key===k}"><span>${PEMO[k]}</span>${MORPH[k]}</button>`).join(''));const ri=sec('탈것',rideWishes,Object.keys(RIDES).map(k=>`<button class="mchip" data-g="ride" data-v="${k}" aria-pressed="${!!ride&&ride.key===k}"><span>${RIDES[k].emo}</span>${RIDES[k].name}</button>`).join(''));document.getElementById('mWish').innerHTML=mo+ri+(wishes+rideWishes<1?'<p class="pnote">유성우 물약을 쓰면 가끔 반짝이는 소원별이 지나가. 분홍 별은 모습, 하늘빛 별은 탈것 소원이야.</p>':'')+(morph||ride?'<div class="mrow"><button class="mchip" data-g="wish" data-v="off">✨ 원래대로</button></div>':'')}
+ {const sec=(t,n,body)=>`<p class="wsub">${t} <span class="wn">🌠 ${n}${L('장','')}</span></p>`+(n>0?`<div class="mrow">${body}</div>`:'');const mo=sec(L('내 모습','My form'),wishes,Object.keys(MORPH).map(k=>`<button class="mchip" data-g="wish" data-v="${k}" aria-pressed="${!!morph&&morph.key===k}"><span>${PEMO[k]}</span>${MORPH[k]}</button>`).join(''));const ri=sec(L('탈것','Ride'),rideWishes,Object.keys(RIDES).map(k=>`<button class="mchip" data-g="ride" data-v="${k}" aria-pressed="${!!ride&&ride.key===k}"><span>${RIDES[k].emo}</span>${RIDES[k].name}</button>`).join(''));document.getElementById('mWish').innerHTML=mo+ri+(wishes+rideWishes<1?'<p class="pnote">'+L('유성우 물약을 쓰면 가끔 반짝이는 소원별이 지나가. 분홍 별은 모습, 하늘빛 별은 탈것 소원이야.','During a meteor shower, a sparkling wish star sometimes drifts by. Pink stars grant a form wish, sky-blue stars a ride wish.')+'</p>':'')+(morph||ride?'<div class="mrow"><button class="mchip" data-g="wish" data-v="off">✨ '+L('원래대로','Back to normal')+'</button></div>':'')}
  document.getElementById('mPet').innerHTML=Object.keys(PETS).filter(k=>friends[k]).map(k=>chip('pet',k,PETS[k],`<span>${PEMO[k]}</span>`)).join('');
  document.getElementById('mOutfit').innerHTML=Object.keys(OUTFITS).map(k=>chip('outfit',k,OUTFITS[k],`<i style="background:${OUTFITS[k].dot}"></i>`)).join('');
  document.getElementById('mBroom').innerHTML=Object.keys(BROOMS).map(k=>chip('broom',k,BROOMS[k],`<i style="background:${BROOMS[k].dot}"></i>`)).join('')}
@@ -932,7 +949,7 @@ renderBag();
 const shelf=document.getElementById('shelf'),PHASES=['새벽','아침','낮','노을','해질녘','밤'];
 const FILLS={star:'linear-gradient(#fff6cf,#ffd76a)',glow:'linear-gradient(#ffe3d6,#ff8f8a)',sun:'linear-gradient(#ffffff,#fff0a0)'};
 function renderShelf(){renderPotions();document.getElementById('bottles').innerHTML=['star','glow','sun'].map(k=>{const n=Number(jar[k])||0,h=Math.min(100,n*4);
- const by=PHASES.filter(p=>jarPh[k][p]).map(p=>`${p} ${Number(jarPh[k][p])||0}`).join(' · ')||'아직 비어 있어';
+ const by=PHASES.filter(p=>jarPh[k][p]).map(p=>`${phT(p)} ${Number(jarPh[k][p])||0}`).join(' · ')||L('아직 비어 있어','Still empty');
  return`<div><div class="glass"><div class="fill" style="height:${h}%;background:${FILLS[k]};box-shadow:0 0 18px rgba(${JAR[k].join(',')},.7)"></div></div><b>${n}</b>${NAMES[k]}<small>${by}</small></div>`}).join('')}
 renderShelf();
 const openShelf=()=>{renderShelf();shelf.hidden=false;document.getElementById('shelfClose').focus()},closeShelf=()=>{shelf.hidden=true;document.getElementById('jarBtn').focus()};
