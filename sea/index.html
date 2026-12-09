@@ -2,12 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>if(/from=sky/.test(location.search))document.documentElement.style.background='#0a2347'</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>물결의 숲</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="manifest" href="../manifest.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /* VOICE: quiet, tender — the place where inner thoughts sink and settle
    IDEA: a window into the sea under the clouds: light shafts, kelp, a mermaid drifting by
@@ -24,7 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #arriveBg{position:absolute;left:0;right:0;top:0;height:190vh;background:linear-gradient(#0a2347 0%,#0a2347 48%,rgba(10,35,71,.85) 62%,rgba(10,35,71,0) 100%);transition:transform 3.4s cubic-bezier(.45,.05,.4,1)}
 body.diving canvas{transform:translateY(30vh) scale(1.06);filter:brightness(.55)}
 canvas.surfacing{transition:transform 3.4s cubic-bezier(.3,.1,.3,1),filter 3.4s}
-#arrive i{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(220,240,255,.65);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%);animation:arise linear forwards}
+#arrive i{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(220,240,255,.65);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%);animation:arise cubic-bezier(.3,.1,.6,1) infinite}
 @keyframes arise{0%{transform:translate(0,0)}50%{transform:translate(8px,-55vh)}100%{transform:translate(-6px,-115vh)}}
 .hud{position:fixed;top:0;left:0;right:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
  padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
@@ -43,7 +45,7 @@ canvas.surfacing{transition:transform 3.4s cubic-bezier(.3,.1,.3,1),filter 3.4s}
 </style>
 </head>
 <body>
-<script>if(/from=sky/.test(location.search)){document.write('<div id="arrive"><div id="arriveBg"></div></div>');document.body.classList.add('diving')}</script>
+<script>if(/from=sky/.test(location.search)){let bb='';for(let i=0;i<46;i++){const r=3+Math.random()*16,d=1.6+Math.random()*2.6;bb+=`<i style="left:${Math.random()*100}%;width:${r}px;height:${r}px;animation-duration:${d}s;animation-delay:${-Math.random()*d}s"></i>`}document.write('<div id="arrive"><div id="arriveBg"></div>'+bb+'</div>');document.body.classList.add('diving')}</script>
 <canvas id="c" aria-label="인어가 바닷속을 유영하는 장면"></canvas>
 <div class="hud">
  <div class="title"><h1>물결의 숲</h1><p id="clock">물결의 숲</p><a id="toSky" class="toSky" href="../" aria-label="구름의 숲 하늘로 돌아가기">☁️ 하늘로</a></div>
@@ -100,7 +102,7 @@ function layer(f,step,seed,fn){const o=travel*f,i0=Math.floor((o-160)/step),i1=M
  for(let i=i0;i<=i1;i++){const X=i*step+hash(i*7.3+seed)*step*.7;fn(X-o,i,hash(i*1.7+seed),X)}}
 
 /* ---------- mermaid ---------- */
-let mx=0,my=0,mrot=0,spinP=-1,entry=document.getElementById('arrive')?-2.2:1;const hearts=[];
+let mx=0,my=0,mrot=0,spinP=-1,entry=document.getElementById('arrive')?-2.7:1;const hearts=[];
 function drawMermaid(){const s=ms,sw=T*3.2;ctx.save();ctx.translate(mx,my);ctx.rotate(mrot);ctx.scale(s,s);ctx.lineJoin=ctx.lineCap='round';
  const rim=rgba(mix(LIGHT,WHITE,.4),.5),UA=.62,PV=[2,3],R=(q,k=1)=>{const c=Math.cos(UA*k),sn=Math.sin(UA*k),x=q[0]-PV[0],y=q[1]-PV[1];return[PV[0]+x*c-y*sn,PV[1]+x*sn+y*c]},
   UP=()=>{ctx.translate(PV[0],PV[1]);ctx.rotate(UA);ctx.translate(-PV[0],-PV[1])};
@@ -349,10 +351,9 @@ seg('timeSeg',v=>{override=v==='live'?null:+v});
 </script>
 <script>
 (function(){const o=document.getElementById('arrive');if(!o)return;const cvs=document.getElementById('c');
- for(let i=0;i<40;i++){const b=document.createElement('i'),r=3+Math.random()*16;b.style.cssText=`left:${Math.random()*100}%;width:${r}px;height:${r}px;animation-duration:${1.4+Math.random()*2.2}s;animation-delay:${Math.random()*1.2}s`;o.appendChild(b)}
  history.replaceState(null,'',location.pathname);
- requestAnimationFrame(()=>requestAnimationFrame(()=>{cvs.classList.add('surfacing');document.body.classList.remove('diving');document.getElementById('arriveBg').style.transform='translateY(-190vh)'}));
- setTimeout(()=>{o.style.opacity=0},3000);setTimeout(()=>{o.remove();cvs.classList.remove('surfacing')},4400)})();
+ setTimeout(()=>requestAnimationFrame(()=>{cvs.classList.add('surfacing');document.body.classList.remove('diving');document.getElementById('arriveBg').style.transform='translateY(-190vh)'}),500);
+ setTimeout(()=>{o.style.opacity=0},3400);setTimeout(()=>{o.remove();cvs.classList.remove('surfacing')},4800)})();
 document.getElementById('toSky').addEventListener('click',e=>{e.preventDefault();const o=document.createElement('div');o.id='arrive';o.style.opacity=0;o.style.background='linear-gradient(#cfe6ff,#8fb8e8)';document.body.appendChild(o);requestAnimationFrame(()=>o.style.opacity=1);setTimeout(()=>{location.href='../'},1100)});
 </script>
 </body>
