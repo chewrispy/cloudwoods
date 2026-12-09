@@ -20,7 +20,10 @@ html,body{margin:0;height:100%;background:#06223a;overflow:hidden}
 body{color:var(--ink);font:16px/1.4 "Gowun Batang",serif;-webkit-tap-highlight-color:transparent;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
 .toSky{display:inline-block;margin-top:6px;min-height:30px;line-height:30px;padding:0 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(10,30,60,.3);color:inherit;font-size:12px;text-decoration:none;pointer-events:auto}
-#arrive{position:fixed;inset:0;z-index:30;pointer-events:none;background:linear-gradient(#1d4a78,#0b2a52 55%,#071a3a);transition:opacity 2s;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#e8f2ff;font-family:"Gowun Batang",serif;font-size:26px;letter-spacing:.18em}
+#arrive{position:fixed;inset:0;z-index:30;pointer-events:none;transition:opacity 1.2s;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#e8f2ff;font-family:"Gowun Batang",serif;font-size:26px;letter-spacing:.18em}
+#arriveBg{position:absolute;left:0;right:0;top:0;height:190vh;background:linear-gradient(#0a2347 0%,#0a2347 48%,rgba(10,35,71,.85) 62%,rgba(10,35,71,0) 100%);transition:transform 3.4s cubic-bezier(.45,.05,.4,1)}
+body.diving canvas{transform:translateY(30vh) scale(1.06);filter:brightness(.55)}
+canvas.surfacing{transition:transform 3.4s cubic-bezier(.3,.1,.3,1),filter 3.4s}
 #arrive i{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(220,240,255,.65);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%);animation:arise linear forwards}
 @keyframes arise{0%{transform:translate(0,0)}50%{transform:translate(8px,-55vh)}100%{transform:translate(-6px,-115vh)}}
 .hud{position:fixed;top:0;left:0;right:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
@@ -40,7 +43,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </style>
 </head>
 <body>
-<script>if(/from=sky/.test(location.search))document.write('<div id="arrive"><span id="arriveT"></span></div>')</script>
+<script>if(/from=sky/.test(location.search)){document.write('<div id="arrive"><div id="arriveBg"></div></div>');document.body.classList.add('diving')}</script>
 <canvas id="c" aria-label="인어가 바닷속을 유영하는 장면"></canvas>
 <div class="hud">
  <div class="title"><h1>물결의 숲</h1><p id="clock">물결의 숲</p><a id="toSky" class="toSky" href="../" aria-label="구름의 숲 하늘로 돌아가기">☁️ 하늘로</a></div>
@@ -97,7 +100,7 @@ function layer(f,step,seed,fn){const o=travel*f,i0=Math.floor((o-160)/step),i1=M
  for(let i=i0;i<=i1;i++){const X=i*step+hash(i*7.3+seed)*step*.7;fn(X-o,i,hash(i*1.7+seed),X)}}
 
 /* ---------- mermaid ---------- */
-let mx=0,my=0,mrot=0,spinP=-1;const hearts=[];
+let mx=0,my=0,mrot=0,spinP=-1,entry=document.getElementById('arrive')?-2.2:1;const hearts=[];
 function drawMermaid(){const s=ms,sw=T*3.2;ctx.save();ctx.translate(mx,my);ctx.rotate(mrot);ctx.scale(s,s);ctx.lineJoin=ctx.lineCap='round';
  const rim=rgba(mix(LIGHT,WHITE,.4),.5),UA=.62,PV=[2,3],R=(q,k=1)=>{const c=Math.cos(UA*k),sn=Math.sin(UA*k),x=q[0]-PV[0],y=q[1]-PV[1];return[PV[0]+x*c-y*sn,PV[1]+x*sn+y*c]},
   UP=()=>{ctx.translate(PV[0],PV[1]);ctx.rotate(UA);ctx.translate(-PV[0],-PV[1])};
@@ -130,7 +133,7 @@ function drawMermaid(){const s=ms,sw=T*3.2;ctx.save();ctx.translate(mx,my);ctx.r
  ctx.restore();ctx.restore();ctx.restore()}
 
 /* ---------- puffer buddy ---------- */
-const buddy={x:0,y:0,puff:0};
+const buddy={x:-400,y:0,puff:0};
 function drawBuddy(){const b=buddy,s=ms,p=b.puff>0?Math.sin(Math.min(1,b.puff)*Math.PI*.5):0,r=(6+p*5)*s,fl=Math.sin(T*14)*.6;ctx.save();ctx.translate(b.x,b.y);
  ctx.fillStyle='#ffd98a';ctx.beginPath();ctx.moveTo(-r*.9,0);ctx.lineTo(-r*1.7,-r*.6-fl*2);ctx.lineTo(-r*1.7,r*.6+fl*2);ctx.closePath();ctx.fill();
  if(p>.2){ctx.strokeStyle='#e8b65a';ctx.lineWidth=1.2;ctx.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2;ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);ctx.lineTo(Math.cos(a)*(r+3*s*p),Math.sin(a)*(r+3*s*p))}ctx.stroke()}
@@ -306,8 +309,8 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;const 
 if(e.x<-260)ents.splice(i,1)}
  // mermaid
  let lp=0;if(spinP>=0){spinP+=dt/1.8;if(spinP>=1)spinP=-1;else lp=spinP}const ease=lp?(1-Math.cos(lp*Math.PI))/2:0;
- mx=W*(W<600?.4:.38)+Math.sin(T*.21)*W*.05;my=H*.45+Math.sin(T*.5)*H*.08-Math.sin(ease*Math.PI)*60*ms;mrot=Math.cos(T*.5)*.08-ease*Math.PI*2;
- const bx=mx-70*ms+Math.sin(T*.8)*12,by=my+28*ms+Math.cos(T*.9)*8;buddy.x+=(bx-buddy.x)*Math.min(1,dt*2.5);buddy.y+=(by-buddy.y)*Math.min(1,dt*2.5);if(buddy.puff>0)buddy.puff-=dt*.6;
+ mx=W*(W<600?.4:.38)+Math.sin(T*.21)*W*.05;if(entry<1){entry=Math.min(1,entry+(entry<0?dt:dt/3.6));const q=Math.max(0,entry),e2=1-Math.pow(1-q,3);mx=-140*ms+(mx+140*ms)*e2}my=H*.45+Math.sin(T*.5)*H*.08-Math.sin(ease*Math.PI)*60*ms;mrot=Math.cos(T*.5)*.08-ease*Math.PI*2;
+ const bx=mx-70*ms+Math.sin(T*.8)*12,by=my+28*ms+Math.cos(T*.9)*8;buddy.x+=(bx-buddy.x)*Math.min(1,dt*2.5);buddy.y+=(by-buddy.y)*Math.min(1,dt*2.5);if(buddy.puff>0)buddy.puff-=dt*.6;if(entry<=0){buddy.x=bx-30*ms;buddy.y=by}
  if(Math.random()<dt*1.4)bubbles.push({x:mx+16*ms,y:my-26*ms,r:1.5+Math.random()*2.5,v:30+Math.random()*30,ph:Math.random()*6});
  // draw
  ctx.setTransform(DPR,0,0,DPR,0,0);taps=[];drawScene(dt);
@@ -345,10 +348,11 @@ seg('timeSeg',v=>{override=v==='live'?null:+v});
 }
 </script>
 <script>
-(function(){const o=document.getElementById('arrive');if(!o)return;
+(function(){const o=document.getElementById('arrive');if(!o)return;const cvs=document.getElementById('c');
  for(let i=0;i<40;i++){const b=document.createElement('i'),r=3+Math.random()*16;b.style.cssText=`left:${Math.random()*100}%;width:${r}px;height:${r}px;animation-duration:${1.4+Math.random()*2.2}s;animation-delay:${Math.random()*1.2}s`;o.appendChild(b)}
  history.replaceState(null,'',location.pathname);
- setTimeout(()=>{document.getElementById('arriveT').style.opacity=0},700);setTimeout(()=>{o.style.opacity=0},1300);setTimeout(()=>o.remove(),3600)})();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{cvs.classList.add('surfacing');document.body.classList.remove('diving');document.getElementById('arriveBg').style.transform='translateY(-190vh)'}));
+ setTimeout(()=>{o.style.opacity=0},3000);setTimeout(()=>{o.remove();cvs.classList.remove('surfacing')},4400)})();
 document.getElementById('toSky').addEventListener('click',e=>{e.preventDefault();const o=document.createElement('div');o.id='arrive';o.style.opacity=0;o.style.background='linear-gradient(#cfe6ff,#8fb8e8)';document.body.appendChild(o);requestAnimationFrame(()=>o.style.opacity=1);setTimeout(()=>{location.href='../'},1100)});
 </script>
 </body>
