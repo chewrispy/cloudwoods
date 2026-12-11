@@ -45,7 +45,7 @@ canvas.surfacing{transition:transform 3.4s cubic-bezier(.3,.1,.3,1),filter 3.4s}
 </style>
 </head>
 <body>
-<script>if(/from=sky/.test(location.search)){let bb='';for(let i=0;i<46;i++){const r=3+Math.random()*16,d=1.6+Math.random()*2.6;bb+=`<i style="left:${Math.random()*100}%;width:${r}px;height:${r}px;animation-duration:${d}s;animation-delay:${-Math.random()*d}s"></i>`}document.write('<div id="arrive"><div id="arriveBg"></div>'+bb+'</div>');document.body.classList.add('diving')}</script>
+<script>window.__seaHold=/embed=1/.test(location.search);if(/from=sky/.test(location.search)){let bb='';if(!window.__seaHold)for(let i=0;i<46;i++){const r=3+Math.random()*16,d=1.6+Math.random()*2.6;bb+=`<i style="left:${Math.random()*100}%;width:${r}px;height:${r}px;animation-duration:${d}s;animation-delay:${-Math.random()*d}s"></i>`}document.write('<div id="arrive"><div id="arriveBg"></div>'+bb+'</div>');document.body.classList.add('diving')}</script>
 <canvas id="c" aria-label="인어가 바닷속을 유영하는 장면"></canvas>
 <div class="hud">
  <div class="title"><h1>물결의 숲</h1><p id="clock">물결의 숲</p><a id="toSky" class="toSky" href="../" aria-label="구름의 숲 하늘로 돌아가기">☁️ 하늘로</a></div>
@@ -102,7 +102,7 @@ function layer(f,step,seed,fn){const o=travel*f,i0=Math.floor((o-160)/step),i1=M
  for(let i=i0;i<=i1;i++){const X=i*step+hash(i*7.3+seed)*step*.7;fn(X-o,i,hash(i*1.7+seed),X)}}
 
 /* ---------- mermaid ---------- */
-let mx=0,my=0,mrot=0,spinP=-1,entry=document.getElementById('arrive')?-2.7:1;const hearts=[];
+let mx=0,my=0,mrot=0,spinP=-1,entry=document.getElementById('arrive')?(/embed=1/.test(location.search)?-2.2:-2.7):1;const hearts=[];
 function drawMermaid(){const s=ms,sw=T*3.2;ctx.save();ctx.translate(mx,my);ctx.rotate(mrot);ctx.scale(s,s);ctx.lineJoin=ctx.lineCap='round';
  const rim=rgba(mix(LIGHT,WHITE,.4),.5),UA=.62,PV=[2,3],R=(q,k=1)=>{const c=Math.cos(UA*k),sn=Math.sin(UA*k),x=q[0]-PV[0],y=q[1]-PV[1];return[PV[0]+x*c-y*sn,PV[1]+x*sn+y*c]},
   UP=()=>{ctx.translate(PV[0],PV[1]);ctx.rotate(UA);ctx.translate(-PV[0],-PV[1])};
@@ -311,7 +311,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;const 
 if(e.x<-260)ents.splice(i,1)}
  // mermaid
  let lp=0;if(spinP>=0){spinP+=dt/1.8;if(spinP>=1)spinP=-1;else lp=spinP}const ease=lp?(1-Math.cos(lp*Math.PI))/2:0;
- mx=W*(W<600?.4:.38)+Math.sin(T*.21)*W*.05;if(entry<1){entry=Math.min(1,entry+(entry<0?dt:dt/3.6));const q=Math.max(0,entry),e2=1-Math.pow(1-q,3);mx=-140*ms+(mx+140*ms)*e2}my=H*.45+Math.sin(T*.5)*H*.08-Math.sin(ease*Math.PI)*60*ms;mrot=Math.cos(T*.5)*.08-ease*Math.PI*2;
+ mx=W*(W<600?.4:.38)+Math.sin(T*.21)*W*.05;if(entry<1){if(!window.__seaHold)entry=Math.min(1,entry+(entry<0?dt:dt/3.6));const q=Math.max(0,entry),e2=1-Math.pow(1-q,3);mx=-140*ms+(mx+140*ms)*e2}my=H*.45+Math.sin(T*.5)*H*.08-Math.sin(ease*Math.PI)*60*ms;mrot=Math.cos(T*.5)*.08-ease*Math.PI*2;
  const bx=mx-70*ms+Math.sin(T*.8)*12,by=my+28*ms+Math.cos(T*.9)*8;buddy.x+=(bx-buddy.x)*Math.min(1,dt*2.5);buddy.y+=(by-buddy.y)*Math.min(1,dt*2.5);if(buddy.puff>0)buddy.puff-=dt*.6;if(entry<=0){buddy.x=bx-30*ms;buddy.y=by}
  if(Math.random()<dt*1.4)bubbles.push({x:mx+16*ms,y:my-26*ms,r:1.5+Math.random()*2.5,v:30+Math.random()*30,ph:Math.random()*6});
  // draw
@@ -351,10 +351,10 @@ seg('timeSeg',v=>{override=v==='live'?null:+v});
 </script>
 <script>
 (function(){const o=document.getElementById('arrive');if(!o)return;const cvs=document.getElementById('c');
- history.replaceState(null,'',location.pathname);
- setTimeout(()=>requestAnimationFrame(()=>{cvs.classList.add('surfacing');document.body.classList.remove('diving');document.getElementById('arriveBg').style.transform='translateY(-190vh)'}),500);
- setTimeout(()=>{o.style.opacity=0},3400);setTimeout(()=>{o.remove();cvs.classList.remove('surfacing')},4800)})();
-document.getElementById('toSky').addEventListener('click',e=>{e.preventDefault();const o=document.createElement('div');o.id='arrive';o.style.opacity=0;o.style.background='linear-gradient(#cfe6ff,#8fb8e8)';document.body.appendChild(o);requestAnimationFrame(()=>o.style.opacity=1);setTimeout(()=>{location.href='../'},1100)});
+ if(!window.__seaHold)history.replaceState(null,'',location.pathname);
+ const start=()=>{window.__seaHold=false;setTimeout(()=>requestAnimationFrame(()=>{cvs.classList.add('surfacing');document.body.classList.remove('diving');document.getElementById('arriveBg').style.transform='translateY(-190vh)'}),window.__seaHold===false&&EMB?150:500);
+ setTimeout(()=>{o.style.opacity=0},3400);setTimeout(()=>{o.remove();cvs.classList.remove('surfacing')},4800)};const EMB=/embed=1/.test(location.search);if(EMB)addEventListener('message',e=>{if(e.data==='sea-go')start()});else start();})();
+document.getElementById('toSky').addEventListener('click',e=>{e.preventDefault();if(/embed=1/.test(location.search)){window.parent.postMessage('sea-sky','*');return}const o=document.createElement('div');o.id='arrive';o.style.opacity=0;o.style.background='linear-gradient(#cfe6ff,#8fb8e8)';document.body.appendChild(o);requestAnimationFrame(()=>o.style.opacity=1);setTimeout(()=>{location.href='../'},1100)});
 </script>
 </body>
 </html>
