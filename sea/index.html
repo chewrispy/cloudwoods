@@ -32,8 +32,10 @@ canvas.surfacing{transition:transform 3.4s cubic-bezier(.3,.1,.3,1),filter 3.4s}
  padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .title h1{margin:0;font-size:22px;line-height:1.1;font-weight:700;text-shadow:0 1px 10px rgba(0,0,0,.35)}
 .title p{margin:5px 0 0;font-size:13px;opacity:.85;text-shadow:0 1px 6px rgba(0,0,0,.4)}
-.jar{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:60%}
-.jar span{background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:5px 11px;font-size:14px;white-space:nowrap;transition:transform .25s}
+.jar{display:flex;flex-wrap:nowrap;justify-content:flex-end;gap:4px}
+.jar>span{background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:5px 9px;font-size:13px;white-space:nowrap;transition:transform .25s}
+.title h1,.title p{white-space:nowrap}
+@media (max-width:400px){.jar>span{padding:4px 7px;font-size:12px}.jar{gap:3px}.title h1{font-size:20px}}
 .jar span.pop{transform:scale(1.25)}
 .dock{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px calc(env(safe-area-inset-bottom) + 14px)}
 .row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:100%}
@@ -46,7 +48,8 @@ canvas.surfacing{transition:transform 3.4s cubic-bezier(.3,.1,.3,1),filter 3.4s}
 @keyframes ready{50%{transform:scale(1.08)}}
 .pouch{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:6px;pointer-events:auto}
 .pouch button{font:inherit;font-size:14px;color:var(--ink);background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);border-radius:999px;min-height:34px;padding:0 11px;cursor:pointer}
-.side{display:flex;flex-direction:column;align-items:flex-end;max-width:62%}
+.side{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+.jar span.ready .of{display:none}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:78vh;overflow-y:auto;background:rgba(9,30,56,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .45s cubic-bezier(.3,.7,.3,1)}
 .sheet.open{transform:none}
 .sheet h2{margin:0 0 4px;font-size:18px}
@@ -80,7 +83,7 @@ canvas.surfacing{transition:transform 3.4s cubic-bezier(.3,.1,.3,1),filter 3.4s}
 <canvas id="c" aria-label="인어가 바닷속을 유영하는 장면"></canvas>
 <div class="hud">
  <div class="title"><h1>물결의 숲</h1><p id="clock">물결의 숲</p><a id="toSky" class="toSky" href="../" aria-label="구름의 숲 하늘로 돌아가기">☁️ 하늘로</a></div>
- <div class="side"><div class="jar" id="jar" role="button" tabindex="0" aria-label="모은 것 보기, 물약과 보금자리"><span id="j-pearl">○ <b>0</b></span><span id="j-shell">◖ <b>0</b></span><span id="j-glass">◆ <b>0</b></span><span id="j-wreck">난파선 조각 <b>0</b>/5</span></div><div class="pouch" id="pouch"></div></div>
+ <div class="side"><div class="jar" id="jar" role="button" tabindex="0" aria-label="모은 것 보기, 물약과 보금자리"><span id="j-pearl">○ <b>0</b></span><span id="j-shell">◖ <b>0</b></span><span id="j-glass">◆ <b>0</b></span><span id="j-wreck">난파선 <b>0</b><span class="of">/5</span></span></div><div class="pouch" id="pouch"></div></div>
 </div>
 <div class="sheet" id="shop" role="dialog" aria-label="바다 공방"><button class="x" id="shopX" aria-label="닫기">×</button><h2>바다 공방</h2><p class="sub" id="shopHave"></p>
  <h3>바다 물약</h3><div id="potList"></div>
@@ -191,7 +194,7 @@ function drawBuddy(){const b=buddy,s=ms,p=b.puff>0?Math.sin(Math.min(1,b.puff)*M
 const ents=[],parts=[],bubbles=[],flights=[];let uid=1;
 const ITEMS={pearl:{n:'진주',c:[250,246,255]},shell:{n:'조개',c:[255,190,200]},glass:{n:'바다유리',c:[150,230,210]},wreck:{n:'난파선 조각',c:[214,170,110]}};
 let jar={pearl:0,shell:0,glass:0,wreck:0};try{Object.assign(jar,JSON.parse(localStorage.getItem('wave-jar')||'{}'))}catch(e){}
-function showJar(){for(const k in jar)document.querySelector(`#j-${k} b`).textContent=jar[k];const w=document.getElementById('j-wreck');if(w){const r=jar.wreck>=5;w.classList.toggle('ready',r);w.firstChild.textContent=r?'⛵ 배 완성 ':'난파선 조각 '}}showJar();
+function showJar(){for(const k in jar)document.querySelector(`#j-${k} b`).textContent=jar[k];const w=document.getElementById('j-wreck');if(w){const r=jar.wreck>=5;w.classList.toggle('ready',r);w.firstChild.textContent=r?'⛵ 출발':'난파선 ';w.querySelector('b').style.display=r?'none':''}}showJar();
 const ry=()=>H*.18+Math.random()*H*.5;
 function addItem(){const r=Math.random(),k=r<.06&&jar.wreck<5?'wreck':r<.38?'pearl':r<.7?'shell':'glass';ents.push({k,id:uid++,x:W+40,y:k==='shell'||k==='wreck'?H*.78+Math.random()*H*.06:ry(),z:.9,ph:Math.random()*6})}
 function addSchool(){const n=7+(Math.random()*8|0),z=.5+Math.random()*.5,col=[[255,196,120],[140,210,255],[255,150,170],[200,255,210]][Math.random()*4|0],y=ry();
